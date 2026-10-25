@@ -1,0 +1,80 @@
+# Default experiment configuration (V1). Decisions D1-D8 approved 2026-10-26.
+# Dates are inclusive. Times are quoted strings ("HH:MM") so YAML does not parse them as numbers.
+
+paths:
+  # D1: raw data lives outside OneDrive. Override with env var RUSHHOUR_DATA_ROOT.
+  data_root: D:/data/nyc-tlc
+  raw: raw
+  interim: interim
+  processed: processed
+  tmp: tmp              # DuckDB spill directory
+
+source:
+  base_url: https://d37ci6vzurychx.cloudfront.net/trip-data
+  dataset: fhvhv        # High Volume FHV, not yellow/green/fhv
+  zone_lookup_url: https://d37ci6vzurychx.cloudfront.net/misc/taxi_zone_lookup.csv
+  zone_shapefile_url: https://d37ci6vzurychx.cloudfront.net/misc/taxi_zones.zip
+  months: ["2024-03", "2024-04", "2024-05", "2024-06"]
+  columns:
+    - hvfhs_license_num
+    - request_datetime
+    - pickup_datetime
+    - dropoff_datetime
+    - PULocationID
+    - DOLocationID
+    - trip_miles
+    - trip_time
+
+period:
+  # Warm-up month only feeds lag features; no decision states are sampled from it.
+  warmup: {start: 2024-03-01, end: 2024-03-31}
+  train:  {start: 2024-04-01, end: 2024-05-15}
+  val:    {start: 2024-05-16, end: 2024-05-31}
+  test:   {start: 2024-06-01, end: 2024-06-30}
+  # Not counted as workdays for rush/normal segments.
+  holidays: [2024-05-27, 2024-06-19]   # Memorial Day, Juneteenth
+
+time:
+  bin_minutes: 30            # decision time t sits on bin boundaries (D3)
+  label_window_minutes: 30   # Delta in the label definition
+  # Evaluation segments over decision time t; end is exclusive. Training uses all hours.
+  segments:
+    rush:   {start: "17:00", end: "19:00", workdays_only: true}
+    normal: {start: "10:00", end: "12:00", workdays_only: true}
+
+zones:
+  # D2: contiguous Manhattan subset; island zones with negligible demand removed.
+  # Final list is resolved from taxi_zone_lookup.csv and checked in P1.
+  borough: Manhattan
+  exclude_ids: [103, 104, 105]
+
+candidates:
+  # D4: stay + K nearest zones by centroid distance, fixed per origin.
+  k_nearest: 7
+  k_sensitivity: [5, 10]
+
+label:
+  # D5: raw observed demand; switch to "net" only if the Gate 1 label audit requires it.
+  variant: raw               # raw | net
+  tie_break: [eta, zone_id]
+
+features:
+  # D6: main B4/B5 comparison without zone-ID features; with-ID run is an ablation.
+  use_zone_id: false
+  lookback_minutes: [30, 60, 120]
+
+baselines:
+  # D7: reference baselines added to B0-B5.
+  reference: [always_stay, random, persistence]
+
+evaluation:
+  ndcg_k: 3
+  ndcg_gain: log1p
+  # D8: paired block bootstrap over days; refit on train+val before the single test run.
+  bootstrap: {unit: day, n_resamples: 1000}
+  refit_on_train_val: true
+
+compute:
+  duckdb_memory_limit: 3GB
+  n_jobs: 6
+  seed: 42

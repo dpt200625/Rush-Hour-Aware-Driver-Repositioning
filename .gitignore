@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Environments (project venv lives in ~/.venvs/rush-hour, outside OneDrive)
+.venv/
+venv/
+.env
+
+# Data: raw/interim/processed live under RUSHHOUR_DATA_ROOT (default D:/data/nyc-tlc)
+data/
+*.parquet
+*.csv.gz
+taxi_zones*/
+taxi_zones.zip
+
+# Model artifacts and large outputs
+models/
+outputs/
+*.ubj
+*.joblib
+*.pkl
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
