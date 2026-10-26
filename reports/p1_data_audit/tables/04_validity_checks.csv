@@ -1,0 +1,9 @@
+check,rows,% of trips
+pickup outside its file month,0,0.0
+request after pickup,721409,0.8814699225662649
+drop-off not after pickup,7,8.553108511210497e-06
+trip_time <= 0,7,8.553108511210497e-06
+trip_miles <= 0,10627,0.012984840592661995
+trip_time != drop-off - pickup,43896,0.053635321601156576
+pickup zone unmapped (264/265),3265,0.003989414184157468
+drop-off zone unmapped (264/265),3375509,4.124442108223948

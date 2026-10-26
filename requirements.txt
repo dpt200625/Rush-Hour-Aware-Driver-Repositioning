@@ -10,3 +10,4 @@ pyshp==3.1.6
 shapely==2.2.0
 pytest==9.1.1
 ipykernel==7.4.0
+nbconvert==7.17.2

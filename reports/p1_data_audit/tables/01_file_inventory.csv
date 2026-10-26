@@ -1,0 +1,5 @@
+month,file,size_mb,rows,partition
+2024-03,fhvhv_tripdata_2024-03.parquet,507.94056,21280788,warmup
+2024-04,fhvhv_tripdata_2024-04.parquet,476.115643,19733038,train
+2024-05,fhvhv_tripdata_2024-05.parquet,498.575918,20704538,train + val
+2024-06,fhvhv_tripdata_2024-06.parquet,484.417715,20123226,test

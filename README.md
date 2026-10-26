@@ -101,11 +101,18 @@ Run the test suite:
 pytest
 ```
 
-All experiment settings live in [`configs/default.yaml`](configs/default.yaml). The pipeline stages below are added to this section as they are released.
+All experiment settings live in [`configs/default.yaml`](configs/default.yaml).
+
+**Stage 1: download and audit the data** (~2 GB download, ~10 min to run the notebook):
+
+```bash
+python -m rushhour.download
+jupyter nbconvert --to notebook --execute --inplace notebooks/01_data_audit_eda.ipynb
+```
 
 | Stage | Description | Status |
 |---|---|---|
-| 1 | Download and audit raw data | Planned |
+| 1 | Download, audit and clean raw data | Done: [report](reports/p1_data_audit/README.md) |
 | 2 | Zone × time aggregation, travel-time estimates | Planned |
 | 3 | Decision states, candidates, features, labels | Planned |
 | 4 | Baselines R, B0–B3 | Planned |
@@ -114,7 +121,11 @@ All experiment settings live in [`configs/default.yaml`](configs/default.yaml). 
 
 ## Results
 
-Final results will be reported in `reports/`. That includes Hit@1 and NDCG@3 for each model on the rush, normal and all-hours segments, with day-level bootstrap confidence intervals.
+| Stage | Highlights |
+|---|---|
+| [1 · Data audit & EDA](reports/p1_data_audit/README.md) | 81.8 M trips, 1,110 removed. In rush hour Manhattan requests are 1.5× the normal window, and 27 of 66 zones flip from a driver surplus to a request surplus. |
+
+Model results (Hit@1 and NDCG@3 per model on the rush, normal and all-hours segments, with day-level bootstrap confidence intervals) will be added to `reports/`.
 
 ## License
 
