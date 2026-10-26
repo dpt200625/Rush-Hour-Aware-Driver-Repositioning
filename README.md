@@ -1,6 +1,6 @@
 # Rush-Hour-Aware Driver Repositioning with Urban Demand Clusters
 
-After a ride-hailing driver drops off a passenger in zone *i* at time *t*, which nearby zone offers the best chance of the next pickup? This project ranks candidate destination zones by predicted near-future demand and studies how the answer changes between the **evening rush hour** and **normal hours** in New York City.
+After a ride-hailing driver drops off a passenger in zone *i* at time *t*, which nearby zone offers the best chance of the next pickup? This project ranks candidate destination zones by predicted near-future demand, net of competing drivers, and studies how the answer changes between the **morning and evening rush hours** and **normal hours** in New York City.
 
 ## Task
 
@@ -8,13 +8,13 @@ After a ride-hailing driver drops off a passenger in zone *i* at time *t*, which
 |---|---|
 | Decision state | Origin zone *i*, decision time *t* (30-minute grid) |
 | Candidates | Stay in *i* + the *K* = 7 nearest zones by centroid distance |
-| Label | *y* = 1 for the candidate with the most observed requests in [*t* + τ<sub>ij</sub>, *t* + τ<sub>ij</sub> + 30 min], where τ<sub>ij</sub> is the estimated travel time |
-| Learning setup | Binary classification per candidate, then ranking within each decision state |
-| Segments | Rush: weekdays 17:00–19:00 · Normal: weekdays 10:00–12:00 (public holidays excluded) |
+| Label | *y* = 1 for the candidate with the largest **net demand** (requests − drop-offs) in [*t* + τ<sub>ij</sub>, *t* + τ<sub>ij</sub> + 30 min], where τ<sub>ij</sub> is the estimated travel time; raw request counts are a sensitivity check |
+| Learning setup | Binary classification per candidate, then ranking within each decision state; one XGBoost regressor on the same target is a reference |
+| Segments | Rush: workdays 07:00–09:00 (AM) and 17:00–19:00 (PM) · Normal: all other workday hours, also reported as night / midday / evening · Weekends and holidays reported separately |
 | Primary metrics | Hit@1, NDCG@3 |
 | Secondary metrics | PR-AUC, mean estimated travel time of the chosen zone, inference time |
 
-The label is a proxy built from recorded trips. It measures observed demand, not the probability that a driver actually finds a passenger.
+Models are trained on all hours; segments only slice the evaluation. The label is a proxy built from recorded trips: drop-offs stand in for drivers who become free, so it measures observed demand net of that supply, not the probability that a driver actually finds a passenger.
 
 ## Models
 
@@ -28,6 +28,7 @@ The label is a proxy built from recorded trips. It measures observed demand, not
 | B4 | XGBoost | Strong tabular baseline |
 | B5 | Cluster-Informed XGBoost | Proposed: B4 + K-means demand-profile cluster features |
 | B6 | Graph Neural Network | Optional spatial baseline |
+| Ref | XGBoost regression | Predicts net demand per candidate and ranks it the same way; shows what the 0/1 label loses |
 
 All models share the same candidates, labels, splits and metrics. K-means is used only to build features for B5, and it is fitted on the training period only.
 
@@ -123,9 +124,9 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/01_data_audit_eda.
 
 | Stage | Highlights |
 |---|---|
-| [1 · Data audit & EDA](reports/p1_data_audit/README.md) | 81.8 M trips, 1,110 removed. In rush hour Manhattan requests are 1.5× the normal window, and 27 of 66 zones flip from a driver surplus to a request surplus. |
+| [1 · Data audit & EDA](reports/p1_data_audit/README.md) | 81.8 M trips, 0.88 % removed (mostly reserved rides). Workdays have an AM and a PM peak that are mirror images: 39 of 66 Manhattan zones switch between a driver surplus and a request surplus. |
 
-Model results (Hit@1 and NDCG@3 per model on the rush, normal and all-hours segments, with day-level bootstrap confidence intervals) will be added to `reports/`.
+Model results (Hit@1 and NDCG@3 per model and segment, with day-level bootstrap confidence intervals) will be added to `reports/`.
 
 ## License
 

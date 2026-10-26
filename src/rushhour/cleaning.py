@@ -1,8 +1,8 @@
 """Data preparation: rules that turn raw HVFHV trips into the cleaned trip table.
 
-Rows are removed only when they are logically impossible or carry no NYC zone. Values that are
-unusual but possible (long trips, zero miles) are kept; issues that only affect one field are
-isolated in that field (unknown zone -> NULL, request after pickup -> request_valid = false).
+Rows are removed when they are logically impossible, carry no NYC zone, or have a request time
+that cannot be a real request time. Values that are unusual but possible (long trips, zero miles)
+are kept, and an unknown zone at one end only is set to NULL.
 """
 
 from __future__ import annotations
@@ -46,6 +46,11 @@ def drop_rules(valid_zones: list[int]) -> list[Rule]:
             "A passenger trip must last a positive amount of time.",
         ),
         Rule(
+            "request_after_pickup",
+            "request_datetime > pickup_datetime",
+            "Mostly reserved rides whose request field holds the scheduled pickup time; unusable as demand.",
+        ),
+        Rule(
             "no_nyc_zone",
             f"NOT {_in_zones('PULocationID', valid_zones)} AND NOT {_in_zones('DOLocationID', valid_zones)}",
             "Neither end is a mapped NYC zone, so the trip adds nothing to zone-level counts.",
@@ -86,7 +91,6 @@ def clean_select(valid_zones: list[int], source: str = "raw_trips") -> str:
                request_datetime,
                pickup_datetime,
                dropoff_datetime,
-               request_datetime <= pickup_datetime AS request_valid,
                CASE WHEN {_in_zones('PULocationID', valid_zones)} THEN PULocationID END AS pu_zone,
                CASE WHEN {_in_zones('DOLocationID', valid_zones)} THEN DOLocationID END AS do_zone,
                trip_miles,

@@ -1,5 +1,0 @@
-rule,reason,rows_removed,pct_of_raw,rows_remaining
-pickup_outside_file_month,Files are partitioned by pickup month; a mismatch means a corrupt timestamp.,0,0.0,81841590
-nonpositive_duration,A passenger trip must last a positive amount of time.,7,8.553108511210497e-06,81841583
-no_nyc_zone,"Neither end is a mapped NYC zone, so the trip adds nothing to zone-level counts.",1102,0.0013465036541934242,81840481
-exact_duplicate,Identical on every field used; keep one copy.,1,1.2218726444586427e-06,81840480

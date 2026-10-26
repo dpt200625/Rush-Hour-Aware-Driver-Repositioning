@@ -1,4 +1,4 @@
-from datetime import date, time
+from datetime import date, datetime
 from pathlib import Path
 
 import pytest
@@ -23,8 +23,8 @@ def test_default_config_loads():
     cfg = load_config()
     assert cfg.period("train").start == date(2024, 4, 1)
     assert cfg.period("test").end == date(2024, 6, 30)
-    assert cfg.segment("rush").start == time(17, 0)
-    assert cfg.segment("normal").end == time(12, 0)
+    assert [s.name for s in cfg.segments] == ["night", "am_rush", "midday", "pm_rush", "evening"]
+    assert [s.name for s in cfg.segments if s.group == "rush"] == ["am_rush", "pm_rush"]
     assert cfg.data_dir("raw") == cfg.data_root / "raw"
 
 
@@ -34,6 +34,29 @@ def test_workdays_exclude_weekends_and_holidays():
     assert not cfg.is_workday(date(2024, 5, 27))  # Memorial Day
     assert not cfg.is_workday(date(2024, 6, 19))  # Juneteenth
     assert not cfg.is_workday(date(2024, 6, 1))  # Saturday
+
+
+@pytest.mark.parametrize(
+    "moment, segment",
+    [
+        (datetime(2024, 5, 28, 7, 0), "am_rush"),
+        (datetime(2024, 5, 28, 8, 30), "am_rush"),
+        (datetime(2024, 5, 28, 9, 0), "midday"),
+        (datetime(2024, 5, 28, 18, 30), "pm_rush"),
+        (datetime(2024, 5, 28, 23, 30), "evening"),
+        (datetime(2024, 5, 28, 0, 0), "night"),
+        (datetime(2024, 5, 27, 8, 0), "weekend"),  # Memorial Day
+        (datetime(2024, 6, 1, 17, 30), "weekend"),  # Saturday
+    ],
+)
+def test_segment_of(moment, segment):
+    assert load_config().segment_of(moment) == segment
+
+
+def test_segments_with_gap_rejected(tmp_path, settings):
+    settings["time"]["segments"]["midday"]["start"] = "10:00"
+    with pytest.raises(ValueError, match="tile the day"):
+        load_config(write(tmp_path, settings))
 
 
 def test_month_urls_cover_all_months():

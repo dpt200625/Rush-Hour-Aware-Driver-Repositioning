@@ -35,13 +35,15 @@ def _sql_list(paths: list[Path]) -> str:
     return "[" + ", ".join(f"'{p.as_posix()}'" for p in paths) + "]"
 
 
-def register_raw_trips(con: duckdb.DuckDBPyConnection, cfg: Config, name: str = "raw_trips") -> None:
-    """View over the configured columns of all raw months, plus the month of the source file."""
+def register_raw_trips(
+    con: duckdb.DuckDBPyConnection, cfg: Config, name: str = "raw_trips", extra_columns: tuple[str, ...] = ()
+) -> None:
+    """View over the configured (plus any extra) columns of all raw months, and the month of the source file."""
     paths = list(raw_trip_files(cfg).values())
     missing = [p.name for p in paths if not p.exists()]
     if missing:
         raise FileNotFoundError(f"run `python -m rushhour.download` first; missing {missing}")
-    cols = ", ".join(cfg["source"]["columns"])
+    cols = ", ".join([*cfg["source"]["columns"], *extra_columns])
     con.execute(
         f"""
         CREATE OR REPLACE VIEW {name} AS

@@ -1,4 +1,4 @@
-# Default experiment configuration (V1). Decisions D1-D8 approved 2026-10-26.
+# Default experiment configuration (V1). Decisions D1-D8 approved 2026-10-26; Gate 1 decisions 2026-10-27.
 # Dates are inclusive. Times are quoted strings ("HH:MM") so YAML does not parse them as numbers.
 
 paths:
@@ -31,16 +31,21 @@ period:
   train:  {start: 2024-04-01, end: 2024-05-15}
   val:    {start: 2024-05-16, end: 2024-05-31}
   test:   {start: 2024-06-01, end: 2024-06-30}
-  # Not counted as workdays for rush/normal segments.
+  # Not counted as workdays: they fall into the "weekend" segment.
   holidays: [2024-05-27, 2024-06-19]   # Memorial Day, Juneteenth
 
 time:
   bin_minutes: 30            # decision time t sits on bin boundaries (D3)
   label_window_minutes: 30   # Delta in the label definition
-  # Evaluation segments over decision time t; end is exclusive. Training uses all hours.
+  # Gate 1: evaluation segments over decision time t on workdays. Blocks must tile the day;
+  # end is exclusive and "24:00" is midnight. Non-workdays form one extra segment, "weekend".
+  # Training uses all hours; segments only slice the evaluation.
   segments:
-    rush:   {start: "17:00", end: "19:00", workdays_only: true}
-    normal: {start: "10:00", end: "12:00", workdays_only: true}
+    night:   {start: "00:00", end: "07:00", group: normal}
+    am_rush: {start: "07:00", end: "09:00", group: rush}
+    midday:  {start: "09:00", end: "17:00", group: normal}
+    pm_rush: {start: "17:00", end: "19:00", group: rush}
+    evening: {start: "19:00", end: "24:00", group: normal}
 
 zones:
   # D2: contiguous Manhattan subset; island zones with negligible demand removed.
@@ -53,9 +58,16 @@ candidates:
   k_nearest: 7
   k_sensitivity: [5, 10]
 
+task:
+  # Gate 1: binary "is this the best candidate" classification, ranked within each decision state.
+  # One XGBoost regressor on the same target is kept as a reference (how much the 0/1 label loses).
+  primary: classification    # classification | regression
+  reference: [xgboost_regression]
+
 label:
-  # D5: raw observed demand; switch to "net" only if the Gate 1 label audit requires it.
-  variant: raw               # raw | net
+  # Gate 1: net = requests - drop-offs at the candidate in the arrival window; raw = requests only.
+  variant: net               # raw | net
+  sensitivity: [raw]
   tie_break: [eta, zone_id]
 
 features:

@@ -34,7 +34,7 @@ def con():
         trip(dropoff_min=5, trip_time=0),  # zero duration
         trip(pu=265, do=264),  # no NYC zone at either end
         trip(do=265),  # valid trip ending outside NYC
-        trip(request_min=8),  # request after pickup: kept, flagged
+        trip(request_min=8),  # request after pickup
         trip(hvfhs_license_num="HV0005", trip_time=700),
     ]
     con = duckdb.connect()
@@ -48,22 +48,23 @@ def test_waterfall_charges_each_row_once(con):
     assert table["rows_removed"].to_dict() == {
         "pickup_outside_file_month": 1,
         "nonpositive_duration": 1,
+        "request_after_pickup": 1,
         "no_nyc_zone": 1,
         "exact_duplicate": 1,
     }
-    assert table["rows_remaining"].iloc[-1] == 4
+    assert table["rows_remaining"].iloc[-1] == 3
 
 
-def test_clean_select_isolates_field_level_issues(con):
+def test_clean_select_keeps_valid_trips_and_nulls_unknown_zones(con):
     clean = con.sql(clean_select(ZONES)).df()
-    assert len(clean) == 4
+    assert len(clean) == 3
     assert set(clean["provider"]) == {"Uber", "Lyft"}
     assert clean["do_zone"].isna().sum() == 1  # zone 265 -> NULL, trip kept
-    assert (~clean["request_valid"]).sum() == 1
+    assert (clean["request_datetime"] <= clean["pickup_datetime"]).all()
 
 
 def test_write_clean_trips_sorted_by_pickup(con, tmp_path):
     path = write_clean_trips(con, ZONES, tmp_path / "clean.parquet")
     out = pd.read_parquet(path)
-    assert len(out) == 4
+    assert len(out) == 3
     assert out["pickup_datetime"].is_monotonic_increasing

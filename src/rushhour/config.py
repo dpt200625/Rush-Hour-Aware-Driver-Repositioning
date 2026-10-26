@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass
-from datetime import date, time, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -15,6 +15,9 @@ DEFAULT_CONFIG = PROJECT_ROOT / "configs" / "default.yaml"
 DATA_ROOT_ENV = "RUSHHOUR_DATA_ROOT"
 PARTITIONS = ("warmup", "train", "val", "test")
 DATA_STAGES = ("raw", "interim", "processed", "tmp")
+SEGMENT_GROUPS = ("rush", "normal")
+WEEKEND = "weekend"  # segment of every non-workday
+DAY_MINUTES = 24 * 60
 
 
 @dataclass(frozen=True)
@@ -28,9 +31,20 @@ class Period:
 
 @dataclass(frozen=True)
 class Segment:
-    start: time
-    end: time  # exclusive
-    workdays_only: bool
+    """A block of workday time, in minutes after midnight."""
+
+    name: str
+    group: str  # "rush" or "normal"
+    start: int
+    end: int  # exclusive
+
+    def __contains__(self, minute: int) -> bool:
+        return self.start <= minute < self.end
+
+
+def _minute_of_day(hhmm: str) -> int:
+    hours, minutes = map(int, hhmm.split(":"))
+    return hours * 60 + minutes
 
 
 @dataclass(frozen=True)
@@ -54,12 +68,24 @@ class Config:
     def holidays(self) -> frozenset[date]:
         return frozenset(self.settings["period"].get("holidays", []))
 
-    def segment(self, name: str) -> Segment:
-        s = self.settings["time"]["segments"][name]
-        return Segment(time.fromisoformat(s["start"]), time.fromisoformat(s["end"]), bool(s["workdays_only"]))
+    @property
+    def segments(self) -> list[Segment]:
+        """Workday segments ordered by start time."""
+        blocks = [
+            Segment(name, s["group"], _minute_of_day(s["start"]), _minute_of_day(s["end"]))
+            for name, s in self.settings["time"]["segments"].items()
+        ]
+        return sorted(blocks, key=lambda s: s.start)
 
     def is_workday(self, day: date) -> bool:
         return day.weekday() < 5 and day not in self.holidays
+
+    def segment_of(self, moment: datetime) -> str:
+        """Evaluation segment of a decision time: a workday block name, or "weekend"."""
+        if not self.is_workday(moment.date()):
+            return WEEKEND
+        minute = moment.hour * 60 + moment.minute
+        return next(s.name for s in self.segments if minute in s)
 
     def month_urls(self) -> dict[str, str]:
         src = self.settings["source"]
@@ -86,13 +112,19 @@ def _validate(cfg: Config) -> None:
         if not any(h in p for p in periods):
             raise ValueError(f"holiday {h.isoformat()} lies outside all periods")
 
-    for name in cfg["time"]["segments"]:
-        seg = cfg.segment(name)
-        if seg.end <= seg.start:
-            raise ValueError(f"segment {name!r} must end after it starts")
+    segments = cfg.segments
+    edges = [0] + [s.end for s in segments]
+    if [s.start for s in segments] != edges[:-1] or edges[-1] != DAY_MINUTES:
+        raise ValueError("time.segments must tile the day from 00:00 to 24:00 without gaps or overlaps")
+    for seg in segments:
+        if seg.end <= seg.start or seg.group not in SEGMENT_GROUPS:
+            raise ValueError(f"segment {seg.name!r} needs end > start and a group in {SEGMENT_GROUPS}")
 
-    if cfg["label"]["variant"] not in ("raw", "net"):
-        raise ValueError("label.variant must be 'raw' or 'net'")
+    label = cfg["label"]
+    if label["variant"] not in ("raw", "net") or not set(label.get("sensitivity", [])) <= {"raw", "net"}:
+        raise ValueError("label.variant and label.sensitivity must use 'raw' or 'net'")
+    if cfg["task"]["primary"] not in ("classification", "regression"):
+        raise ValueError("task.primary must be 'classification' or 'regression'")
 
 
 def load_config(path: str | Path | None = None) -> Config:
