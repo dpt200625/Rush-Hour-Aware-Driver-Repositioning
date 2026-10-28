@@ -54,9 +54,15 @@ zones:
   exclude_ids: [103, 104, 105]
 
 candidates:
-  # D4: stay + K nearest zones by centroid distance, fixed per origin.
+  # D4: stay + K nearest zones by centroid distance, fixed per origin, drawn from the study area only
+  # (wider pools would cross the rivers). Stage 2 builds the largest K so smaller ones are prefixes.
   k_nearest: 7
   k_sensitivity: [5, 10]
+
+travel_time:
+  # Stage 2: tau = detour(origin, destination) * distance / speed(hour, day type), fitted on these
+  # partitions; refit with val added before the final test run.
+  fit_partitions: [warmup, train]
 
 task:
   # Gate 1: binary "is this the best candidate" classification, ranked within each decision state.

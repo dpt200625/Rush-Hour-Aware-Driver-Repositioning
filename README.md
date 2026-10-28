@@ -111,11 +111,17 @@ python -m rushhour.download
 jupyter nbconvert --to notebook --execute --inplace notebooks/01_data_audit_eda.ipynb
 ```
 
+**Stage 2: aggregate events, fit travel time, audit the label** (~1 min):
+
+```bash
+jupyter nbconvert --to notebook --execute --inplace notebooks/02_aggregation_travel_time.ipynb
+```
+
 | Stage | Description | Status |
 |---|---|---|
 | 1 | Download, audit and clean raw data | Done: [report](reports/p1_data_audit/README.md) |
-| 2 | Zone × time aggregation, travel-time estimates | Planned |
-| 3 | Decision states, candidates, features, labels | Planned |
+| 2 | Zone × minute events, candidates, travel time, label audit | Done: [report](reports/p2_aggregation/README.md) |
+| 3 | Decision states, features, labels, splits | Planned |
 | 4 | Baselines R, B0–B3 | Planned |
 | 5 | B4, B5 and ablations | Planned |
 | 6 | Final test evaluation | Planned |
@@ -125,6 +131,7 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/01_data_audit_eda.
 | Stage | Highlights |
 |---|---|
 | [1 · Data audit & EDA](reports/p1_data_audit/README.md) | 81.8 M trips, 0.88 % removed (mostly reserved rides). Workdays have an AM and a PM peak that are mirror images: 39 of 66 Manhattan zones switch between a driver surplus and a request surplus. |
+| [2 · Aggregation & travel time](reports/p2_aggregation/README.md) | Travel time τ fitted without count thresholds (0.85 min error). The net label is the busiest candidate in only 28 % of states, against 60 % for raw counts. |
 
 Model results (Hit@1 and NDCG@3 per model and segment, with day-level bootstrap confidence intervals) will be added to `reports/`.
 
