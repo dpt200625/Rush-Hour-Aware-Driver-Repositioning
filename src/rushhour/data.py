@@ -6,7 +6,7 @@ from pathlib import Path
 
 import duckdb
 
-from rushhour.config import Config
+from rushhour.config import WEEKEND, Config
 
 
 def connect(cfg: Config) -> duckdb.DuckDBPyConnection:
@@ -50,6 +50,21 @@ def register_raw_trips(
         SELECT {cols},
                regexp_extract(filename, '(\\d{{4}}-\\d{{2}})\\.parquet$', 1) AS source_month
         FROM read_parquet({_sql_list(paths)}, filename = true)
+        """
+    )
+
+
+def register_calendar(con: duckdb.DuckDBPyConnection, cfg: Config) -> None:
+    """SQL macros for the config calendar: is_workday(ts), minute_of_day(ts) and segment(ts)."""
+    holidays = ", ".join(f"DATE '{d}'" for d in sorted(cfg.holidays)) or "NULL"
+    blocks = " ".join(
+        f"WHEN minute_of_day(ts) >= {s.start} AND minute_of_day(ts) < {s.end} THEN '{s.name}'" for s in cfg.segments
+    )
+    con.execute(
+        f"""
+        CREATE OR REPLACE MACRO is_workday(ts) AS dayofweek(ts) NOT IN (0, 6) AND CAST(ts AS DATE) NOT IN ({holidays});
+        CREATE OR REPLACE MACRO minute_of_day(ts) AS hour(ts) * 60 + minute(ts);
+        CREATE OR REPLACE MACRO segment(ts) AS CASE WHEN NOT is_workday(ts) THEN '{WEEKEND}' ELSE CASE {blocks} END END;
         """
     )
 

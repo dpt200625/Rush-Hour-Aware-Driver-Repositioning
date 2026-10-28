@@ -1,0 +1,7 @@
+segment,median_min,p90_min,max_min
+night 00–07,6.0,9.0,20.0
+AM rush 07–09,8.0,12.0,25.0
+midday 09–17,10.0,14.0,30.0
+PM rush 17–19,10.0,14.0,29.0
+evening 19–24,8.0,12.0,26.0
+weekend / holiday,8.0,12.0,28.0
