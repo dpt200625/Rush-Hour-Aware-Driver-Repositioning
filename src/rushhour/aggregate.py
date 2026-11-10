@@ -53,10 +53,12 @@ def write_zone_events(con: duckdb.DuckDBPyConnection, zones: list[int], path: Pa
 def write_zone_approach(
     con: duckdb.DuckDBPyConnection, cfg: Config, zones: list[int], valid_zones: list[int], path: Path
 ) -> Path:
-    """Median Uber approach time (on_scene - request) per zone and 30-minute request bin.
+    """Median Uber approach time (on_scene - request) per zone and 30-minute bin of arrival on scene.
 
-    Only Uber reports on_scene_datetime. Requests on an exact 5-minute mark are likely reserved
-    rides (Stage 1, §3.3) and are left out, as are the rows the cleaning rules drop.
+    An approach time is known only once the driver arrives, so trips are binned by on_scene time:
+    the bin that ends at t holds only values observable at t. Only Uber reports on_scene_datetime.
+    Requests on an exact 5-minute mark are likely reserved rides (Stage 1, §3.3) and are left out,
+    as are the rows the cleaning rules drop.
     """
     path.parent.mkdir(parents=True, exist_ok=True)
     register_raw_trips(con, cfg, name="raw_approach", extra_columns=("on_scene_datetime",))
@@ -65,7 +67,7 @@ def write_zone_approach(
         f"""
         COPY (
             SELECT PULocationID AS zone_id,
-                   time_bucket(INTERVAL 30 MINUTE, request_datetime) AS bin_start,
+                   time_bucket(INTERVAL 30 MINUTE, on_scene_datetime) AS bin_start,
                    median(date_diff('second', request_datetime, on_scene_datetime) / 60.0) AS approach_min,
                    count(*) AS trips
             FROM raw_approach

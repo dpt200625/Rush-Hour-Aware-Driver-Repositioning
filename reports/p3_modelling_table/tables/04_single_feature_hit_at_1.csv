@@ -1,0 +1,7 @@
+"rule (Hit@1 %, net label)",night 00–07,AM rush 07–09,midday 09–17,PM rush 17–19,evening 19–24,weekend / holiday,all (net),all (raw)
+always stay,11.4,11.31,11.78,12.36,10.89,11.24,11.42,10.23
+"most requests, last 30 min",42.38,31.75,28.87,32.0,44.88,33.72,35.81,71.91
+"highest net, last 30 min",50.11,54.16,38.35,50.7,55.01,43.2,46.38,33.15
+longest approach time,9.51,17.1,15.28,15.79,15.84,15.28,14.3,10.07
+"highest net, latest same-type day",47.29,61.31,38.08,44.6,50.78,37.07,43.51,32.66
+"highest net, 28-day history (B0)",58.63,68.33,49.21,57.57,62.06,49.29,54.86,39.62

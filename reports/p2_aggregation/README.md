@@ -8,9 +8,9 @@ Full analysis: [`notebooks/02_aggregation_travel_time.ipynb`](../../notebooks/02
 |---|---:|---|
 | `zone_events_1min.parquet` | 9.97 M | requests and drop-offs per study zone and minute, all four months |
 | `candidate_travel_time.parquet` | 34,848 | stay + 10 nearest study zones per origin, with τ per hour and day type |
-| `zone_approach_30min.parquet` | 377 k | median Uber driver approach time per zone and 30-min bin |
+| `zone_approach_30min.parquet` | 377 k | median Uber driver approach time per zone and 30-min bin of driver arrival |
 
-Counts cover all months, because counting fits nothing. τ is fitted on warm-up + train only.
+Counts cover all months, because counting fits nothing. τ is fitted on warm-up + train only. Approach times are binned by the driver's arrival on scene, when they become known; binned by request time, 11.4 % of the values in the bin before *t* would only be known after *t*.
 
 ## Candidates
 

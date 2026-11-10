@@ -9,10 +9,11 @@ After a ride-hailing driver drops off a passenger in zone *i* at time *t*, which
 | Decision state | Origin zone *i*, decision time *t* (30-minute grid) |
 | Candidates | Stay in *i* + the *K* = 7 nearest zones by centroid distance |
 | Label | *y* = 1 for the candidate with the largest **net demand** (requests − drop-offs) in [*t* + τ<sub>ij</sub>, *t* + τ<sub>ij</sub> + 30 min], where τ<sub>ij</sub> is the estimated travel time; raw request counts are a sensitivity check |
+| Features | Known before *t* only: recent requests / drop-offs at the candidate and origin, the candidate's 28-day history in its arrival window, driver approach time, travel time, calendar, and gaps to the best candidate of the same state |
 | Learning setup | Binary classification per candidate, then ranking within each decision state; one XGBoost regressor on the same target is a reference |
 | Segments | Rush: workdays 07:00–09:00 (AM) and 17:00–19:00 (PM) · Normal: all other workday hours, also reported as night / midday / evening · Weekends and holidays reported separately |
-| Primary metrics | Hit@1, NDCG@3 |
-| Secondary metrics | PR-AUC, mean estimated travel time of the chosen zone, inference time |
+| Primary metrics | Hit@1; NDCG@3 with gain log1p(max(net, 0)), where states with no positive candidate are reported separately |
+| Secondary metrics | PR-AUC, regret (net of the best candidate − net of the chosen one), mean estimated travel time of the chosen zone, inference time |
 
 Models are trained on all hours; segments only slice the evaluation. The label is a proxy built from recorded trips: drop-offs stand in for drivers who become free, so it measures observed demand net of that supply, not the probability that a driver actually finds a passenger.
 
@@ -53,7 +54,7 @@ All models share the same candidates, labels, splits and metrics. K-means is use
 
 Each file is available at `https://d37ci6vzurychx.cloudfront.net/trip-data/<file>`.
 
-**Fields used.** `request_datetime`, `pickup_datetime`, `dropoff_datetime`, `PULocationID`, `DOLocationID`, `trip_time`, `trip_miles`, `hvfhs_license_num`.
+**Fields used.** `request_datetime`, `pickup_datetime`, `dropoff_datetime`, `PULocationID`, `DOLocationID`, `trip_time`, `trip_miles`, `hvfhs_license_num`, and `on_scene_datetime` (reported by Uber only) for the driver approach-time feature.
 
 **Splits.** The data are split chronologically. All candidates of a decision state stay in the same partition, and every label window lies inside its partition.
 
@@ -111,17 +112,23 @@ python -m rushhour.download
 jupyter nbconvert --to notebook --execute --inplace notebooks/01_data_audit_eda.ipynb
 ```
 
-**Stage 2: aggregate events, fit travel time, audit the label** (~1 min):
+**Stage 2: aggregate events, fit travel time, audit the label** (~7 min):
 
 ```bash
 jupyter nbconvert --to notebook --execute --inplace notebooks/02_aggregation_travel_time.ipynb
+```
+
+**Stage 3: build the modelling table and check it for leakage** (~1 min):
+
+```bash
+jupyter nbconvert --to notebook --execute --inplace notebooks/03_modelling_table.ipynb
 ```
 
 | Stage | Description | Status |
 |---|---|---|
 | 1 | Download, audit and clean raw data | Done: [report](reports/p1_data_audit/README.md) |
 | 2 | Zone × minute events, candidates, travel time, label audit | Done: [report](reports/p2_aggregation/README.md) |
-| 3 | Decision states, features, labels, splits | Planned |
+| 3 | Decision states, features, labels, splits, leakage checks | Done: [report](reports/p3_modelling_table/README.md) |
 | 4 | Baselines R, B0–B3 | Planned |
 | 5 | B4, B5 and ablations | Planned |
 | 6 | Final test evaluation | Planned |
@@ -132,6 +139,7 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/02_aggregation_tra
 |---|---|
 | [1 · Data audit & EDA](reports/p1_data_audit/README.md) | 81.8 M trips, 0.88 % removed (mostly reserved rides). Workdays have an AM and a PM peak that are mirror images: 39 of 66 Manhattan zones switch between a driver surplus and a request surplus. |
 | [2 · Aggregation & travel time](reports/p2_aggregation/README.md) | Travel time τ fitted without count thresholds (0.85 min error). The net label is the busiest candidate in only 28 % of states, against 60 % for raw counts. |
+| [3 · Modelling table](reports/p3_modelling_table/README.md) | 190 k decision states, 2.09 M rows, 32 past-only features; all leakage checks pass. One feature alone, the 28-day history (B0), already finds the net label in 55 % of train states (68 % in AM rush), which sets the bar for the models. |
 
 Model results (Hit@1 and NDCG@3 per model and segment, with day-level bootstrap confidence intervals) will be added to `reports/`.
 
