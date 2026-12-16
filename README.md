@@ -124,12 +124,18 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/02_aggregation_tra
 jupyter nbconvert --to notebook --execute --inplace notebooks/03_modelling_table.ipynb
 ```
 
+**Stage 4: fit and compare the baselines on validation** (~11 min):
+
+```bash
+jupyter nbconvert --to notebook --execute --inplace notebooks/04_baselines.ipynb
+```
+
 | Stage | Description | Status |
 |---|---|---|
 | 1 | Download, audit and clean raw data | Done: [report](reports/p1_data_audit/README.md) |
 | 2 | Zone × minute events, candidates, travel time, label audit | Done: [report](reports/p2_aggregation/README.md) |
 | 3 | Decision states, features, labels, splits, leakage checks | Done: [report](reports/p3_modelling_table/README.md) |
-| 4 | Baselines R, B0–B3 | Planned |
+| 4 | Baselines R, B0–B3 | Done: [report](reports/p4_baselines/README.md) |
 | 5 | B4, B5 and ablations | Planned |
 | 6 | Final test evaluation | Planned |
 
@@ -140,8 +146,9 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/03_modelling_table
 | [1 · Data audit & EDA](reports/p1_data_audit/README.md) | 81.8 M trips, 0.88 % removed (mostly reserved rides). Workdays have an AM and a PM peak that are mirror images: 39 of 66 Manhattan zones switch between a driver surplus and a request surplus. |
 | [2 · Aggregation & travel time](reports/p2_aggregation/README.md) | Travel time τ fitted without count thresholds (0.85 min error). The net label is the busiest candidate in only 28 % of states, against 60 % for raw counts. |
 | [3 · Modelling table](reports/p3_modelling_table/README.md) | 190 k decision states, 2.09 M rows, 32 past-only features; all leakage checks pass. One feature alone, the 28-day history (B0), already finds the net label in 55 % of train states (68 % in AM rush), which sets the bar for the models. |
+| [4 · Baselines](reports/p4_baselines/README.md) | On validation, B0 finds the label in 52.0 % of states. The best classic model, a random forest, reaches 54.0 % (+2.0 pp, 95 % CI +1.6 to +2.4 over 16 bootstrapped days); a decision tree adds 1.4 pp and kNN no significant gain. The gain is smallest in AM rush (+0.5 pp), where history is already strong. |
 
-Model results (Hit@1 and NDCG@3 per model and segment, with day-level bootstrap confidence intervals) will be added to `reports/`.
+Test-month results come at Gate 2 (Stage 6).
 
 ## License
 
