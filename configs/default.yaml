@@ -83,6 +83,8 @@ features:
   # P3: candidate history = mean over the same-type days (workday or not) among the last 28 days
   # before the decision day, taken in the arrival window; never includes the decision day.
   history_days: 28
+  # P5: the recency-weighted history halves a day's weight every 7 days.
+  history_half_life_days: 7
   # P3: gap to the best candidate and rank within the state, recomputed for every K.
   relative: [dest_net_30, dest_hist_net]
 

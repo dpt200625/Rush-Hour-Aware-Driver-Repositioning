@@ -10,7 +10,7 @@ After a ride-hailing driver drops off a passenger in zone *i* at time *t*, which
 | Candidates | Stay in *i* + the *K* = 7 nearest zones by centroid distance |
 | Label | *y* = 1 for the candidate with the largest **net demand** (requests − drop-offs) in [*t* + τ<sub>ij</sub>, *t* + τ<sub>ij</sub> + 30 min], where τ<sub>ij</sub> is the estimated travel time; raw request counts are a sensitivity check |
 | Features | Known before *t* only: recent requests / drop-offs at the candidate and origin, the candidate's 28-day history in its arrival window, driver approach time, travel time, calendar, and gaps to the best candidate of the same state |
-| Learning setup | Binary classification per candidate, then ranking within each decision state; one XGBoost regressor on the same target is a reference |
+| Learning setup | Binary classification per candidate, then ranking within each decision state; XGBoost learning-to-rank (`rank:ndcg`) and one XGBoost regressor on the same target are compared |
 | Segments | Rush: workdays 07:00–09:00 (AM) and 17:00–19:00 (PM) · Normal: all other workday hours, also reported as night / midday / evening · Weekends and holidays reported separately |
 | Primary metrics | Hit@1; NDCG@3 with gain log1p(max(net, 0)), where states with no positive candidate are reported separately |
 | Secondary metrics | PR-AUC, regret (net of the best candidate − net of the chosen one), mean estimated travel time of the chosen zone, inference time |
@@ -29,9 +29,25 @@ Models are trained on all hours; segments only slice the evaluation. The label i
 | B4 | XGBoost | Strong tabular baseline |
 | B5 | Cluster-Informed XGBoost | Proposed: B4 + K-means demand-profile cluster features |
 | B6 | Graph Neural Network | Optional spatial baseline |
+| Ranker | XGBoost learning-to-rank | Learns the order within each decision state directly, with a binary or a graded label |
 | Ref | XGBoost regression | Predicts net demand per candidate and ranks it the same way; shows what the 0/1 label loses |
 
 All models share the same candidates, labels, splits and metrics. K-means is used only to build features for B5, and it is fitted on the training period only.
+
+## ML process
+
+The stages follow the knowledge-discovery (KDD) process. When an evaluation is weak, the project steps back to an earlier stage instead of tuning the model harder.
+
+![KDD process](reports/figures/kdd.png)
+
+| KDD step | Stages | Feedback so far |
+|---|---|---|
+| Selection | 1: HVFHV records, Uber, 66 Manhattan zones, March–June 2024 | |
+| Preprocessing | 1: cleaning (0.88 % removed) · 2: zone × minute events | Gate 1: label changed from raw requests to net demand |
+| Transformation | 2: travel time, label · 3: features, splits | Stage 3 found approach-time leakage and went back to Stage 2 aggregation |
+| Mining / modelling | 4: baselines · 5: B4, B5, learning-to-rank | Stage 5: the XGBoost grid is flat; the gain comes from the new features |
+| Interpretation / evaluation | 4–5: validation · 6: sealed test month | Stage 4 models barely beat B0 and agree with it in 91 % of states, so Stage 5 first goes back to transformation (new history and within-state features), which adds 0.7 pp |
+| Knowledge | reports, README | |
 
 ## Dataset
 
@@ -130,13 +146,19 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/03_modelling_table
 jupyter nbconvert --to notebook --execute --inplace notebooks/04_baselines.ipynb
 ```
 
+**Stage 5: diagnose, add features, fit B4, B5 and the rankers** (~45 min):
+
+```bash
+jupyter nbconvert --to notebook --execute --inplace notebooks/05_models.ipynb
+```
+
 | Stage | Description | Status |
 |---|---|---|
 | 1 | Download, audit and clean raw data | Done: [report](reports/p1_data_audit/README.md) |
 | 2 | Zone × minute events, candidates, travel time, label audit | Done: [report](reports/p2_aggregation/README.md) |
 | 3 | Decision states, features, labels, splits, leakage checks | Done: [report](reports/p3_modelling_table/README.md) |
 | 4 | Baselines R, B0–B3 | Done: [report](reports/p4_baselines/README.md) |
-| 5 | B4, B5 and ablations | Planned |
+| 5 | B4, B5, learning-to-rank, ablations, SHAP | Done: [report](reports/p5_models/README.md) |
 | 6 | Final test evaluation | Planned |
 
 ## Results
@@ -145,8 +167,9 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/04_baselines.ipynb
 |---|---|
 | [1 · Data audit & EDA](reports/p1_data_audit/README.md) | 81.8 M trips, 0.88 % removed (mostly reserved rides). Workdays have an AM and a PM peak that are mirror images: 39 of 66 Manhattan zones switch between a driver surplus and a request surplus. |
 | [2 · Aggregation & travel time](reports/p2_aggregation/README.md) | Travel time τ fitted without count thresholds (0.85 min error). The net label is the busiest candidate in only 28 % of states, against 60 % for raw counts. |
-| [3 · Modelling table](reports/p3_modelling_table/README.md) | 190 k decision states, 2.09 M rows, 32 past-only features; all leakage checks pass. One feature alone, the 28-day history (B0), already finds the net label in 55 % of train states (68 % in AM rush), which sets the bar for the models. |
+| [3 · Modelling table](reports/p3_modelling_table/README.md) | 190 k decision states, 2.09 M rows, 32 past-only features (46 after Stage 5); all leakage checks pass. One feature alone, the 28-day history (B0), already finds the net label in 55 % of train states (68 % in AM rush), which sets the bar for the models. |
 | [4 · Baselines](reports/p4_baselines/README.md) | On validation, B0 finds the label in 52.0 % of states. The best classic model, a random forest, reaches 54.0 % (+2.0 pp, 95 % CI +1.6 to +2.4 over 16 bootstrapped days); a decision tree adds 1.4 pp and kNN no significant gain. The gain is smallest in AM rush (+0.5 pp), where history is already strong. |
+| [5 · Models](reports/p5_models/README.md) | The label is noisy: even a perfect model would find it in only about 67 % of states. New history features (same weekday, recency, spread) add 0.7 pp; the best model, an XGBoost **ranker with a graded label, reaches 55.1 %** (+3.1 pp over B0, +1.2 pp over the forest). Zone clusters (B5) meet the pre-set criterion only on weekends (+0.2 pp) and barely beat random clusters. |
 
 Test-month results come at Gate 2 (Stage 6).
 

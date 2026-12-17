@@ -6,7 +6,7 @@ Full analysis: [`notebooks/03_modelling_table.ipynb`](../../notebooks/03_modelli
 
 | Output (`<data_root>/processed/`) | Rows | Content |
 |---|---:|---|
-| `modelling_table.parquet` | 2.09 M | one row per (decision state, candidate up to rank 10): ids, split, segment, raw / net targets and 28 past-only features |
+| `modelling_table.parquet` | 2.09 M | one row per (decision state, candidate up to rank 10): ids, split, segment, raw / net targets and 34 past-only features (28 in V1, 6 added in Stage 5) |
 
 Train and validation are built now. The test month is built for the final run, after τ is refitted on warm-up + train + val, and stays sealed until Gate 2. `candidate_view(table, cfg, k)` cuts the table to K candidates and adds the within-state features and the `best_net` / `best_raw` labels, so K = 5, 7 and 10 share one table.
 
@@ -25,18 +25,22 @@ Every feature at decision time *t* uses events before *t* only.
 |---|---|---|
 | Candidate, recent | `dest_net_30`, `dest_req_60`, `dest_net_trend` | requests, drop-offs and net at the candidate in the last 30 / 60 / 120 min |
 | Candidate, history | `dest_hist_net`, `dest_prev_net` | net in the arrival window on the same-type days of the last 28 days (mean), and on the latest such day |
+| Candidate, history (V2) | `dest_hist_dow_net`, `dest_hist_net_recent`, `dest_hist_net_std`, `dest_hist_net_before` | added in Stage 5: same weekday only, recency-weighted (half-life 7 days), spread across days, and the windows next to the arrival window (6 features) |
 | Origin, recent | `origin_net_30`, `origin_drop_30` | the same at the origin |
 | Approach | `dest_approach` | median Uber approach time of drivers arriving in the last 30 min |
 | Geometry, calendar | `tau_min`, `dist_km`, `rush`, `hour_sin` | travel cost and time of the decision |
 | Within state | `dest_hist_net_gap`, `dest_net_30_rank` | gap to the best candidate of the same state, and rank (4 features, added per K) |
+| Within state (V2) | `dest_prev_net_gap`, `dest_hist_req_rank` | the same for 4 more columns, added in Stage 5 (8 features) |
 
-Only the approach times have gaps: 1.6 % of rows, and 3.4 % at night.
+V1, the 32 features of the Stage 4 baselines, is every group except the two V2 rows; V2 adds 14, for 46 in all.
+
+Only the approach times have gaps (1.6 % of rows, 3.4 % at night), and the same-weekday history (1.6 %: on Memorial Day, the earlier Mondays are workdays).
 
 ## Leakage checks
 
 | Check | Result |
 |---|---|
-| Time travel: at six edge times (first train bin, AM rush, weekend night, last complete train bin, first validation bin, holiday), rebuild every row from events before *t* only | all 28 features identical; only the targets change |
+| Time travel: at six edge times (first train bin, AM rush, weekend night, last complete train bin, first validation bin, holiday), rebuild every row from events before *t* only | all 34 stored features identical; only the targets change |
 | One split per state, *t* inside it | pass (2.09 M rows) |
 | Label windows end inside their split | pass |
 

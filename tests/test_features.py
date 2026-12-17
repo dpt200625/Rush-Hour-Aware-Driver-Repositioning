@@ -3,7 +3,7 @@ import pandas as pd
 import pytest
 
 from rushhour import load_config
-from rushhour.features import build_rows, candidate_view
+from rushhour.features import RELATIVE_V2, build_rows, candidate_view, feature_columns
 from rushhour.labels import EventIndex, decision_states
 
 CFG = load_config()
@@ -53,6 +53,25 @@ def test_history_uses_the_arrival_window_on_same_type_days():
     assert zone2["dest_hist_net"] == pytest.approx(5 / workdays)
 
 
+def test_history_v2_weekday_recency_spread_and_neighbouring_windows():
+    # zone 2 is reached at 17:10: window 17:10-17:40, before 16:40-17:10, after 17:40-18:10
+    ev = events([
+        STATE,
+        (2, pd.Timestamp("2024-04-03 17:20"), 6, 1),  # Wednesday a week back: net 5
+        (2, pd.Timestamp("2024-04-09 17:20"), 2, 0),  # Tuesday: net 2
+        (2, pd.Timestamp("2024-04-09 17:00"), 0, 4),  # Tuesday, window before: net -4
+        (2, pd.Timestamp("2024-04-09 17:50"), 3, 0),  # Tuesday, window after: net 3
+    ])
+    zone2 = rows_at(ev).loc[2]
+    backs = [b for b in range(1, 29) if (T - pd.Timedelta(days=b)).day_of_week < 5]  # 20 workdays
+    weight = {b: 0.5 ** ((b - 1) / CFG["features"]["history_half_life_days"]) for b in backs}
+    mean = 7 / 20
+    assert (zone2["dest_hist_dow_req"], zone2["dest_hist_dow_net"]) == (6 / 4, 5 / 4)  # 4 Wednesdays
+    assert zone2["dest_hist_net_recent"] == pytest.approx((2 * weight[1] + 5 * weight[7]) / sum(weight.values()))
+    assert zone2["dest_hist_net_std"] == pytest.approx(np.sqrt((25 + 4) / 20 - mean**2))
+    assert (zone2["dest_hist_net_before"], zone2["dest_hist_net_after"]) == pytest.approx((-4 / 20, 3 / 20))
+
+
 def test_approach_comes_from_the_bin_that_ends_at_t():
     approach = pd.DataFrame({"zone_id": [2, 2], "bin_start": [T - 30 * MIN, T], "approach_min": [2.5, 9.0], "trips": [7, 3]})
     rows = rows_at(events([STATE]), approach=approach)
@@ -87,8 +106,9 @@ def test_candidate_view_recomputes_labels_and_comparisons_per_k():
     table = pd.DataFrame({
         "state_id": [0, 0, 0], "rank": [0, 1, 2], "dest": [5, 6, 7], "tau_min": [0, 3, 6],
         "raw": [1, 2, 9], "net": [1, 4, -2], "dest_net_30": [2, 5, 8], "dest_hist_net": [1.0, 3.0, 2.0],
-    })
+    }).assign(**{col: [0, 1, 2] for col in RELATIVE_V2})
     k1 = candidate_view(table, CFG, k=1)
+    assert "dest_prev_net_gap" in feature_columns(k1) and "dest_prev_net_gap" not in feature_columns(k1, v1=True)
     assert k1["best_raw"].tolist() == [False, True]  # zone 7 (raw 9) is outside K = 1
     assert (k1["dest_net_30_gap"].tolist(), k1["dest_net_30_rank"].tolist()) == ([-3, 0], [2, 1])
     k2 = candidate_view(table, CFG, k=2)

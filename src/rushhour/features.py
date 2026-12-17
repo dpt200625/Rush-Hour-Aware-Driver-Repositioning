@@ -3,7 +3,8 @@
 A feature at decision time t uses only what is known before t:
 - recent:   requests, drop-offs and net at the candidate (dest_*) and the origin (origin_*) in [t - L, t)
 - history:  the candidate's requests and net in the arrival window [t + tau, t + tau + 30 min) on the
-            same-type days (workday or not) among the `history_days` days before t's day
+            same-type days (workday or not) among the `history_days` days before t's day; Stage 5 adds
+            the same weekday, a recency-weighted mean, the spread, and the neighbouring windows
 - approach: median Uber approach time in the 30-minute bin of arrivals that ends at t
 Within-state features (gap to the best candidate, rank) and the labels depend on K, so
 `candidate_view` adds them after the rows are cut to K candidates.
@@ -22,6 +23,11 @@ from rushhour.labels import EventIndex, arrival_targets, decision_states, is_bes
 ID_COLUMNS = ["split", "state_id", "origin", "dest", "t", "segment"]
 TARGETS = ["raw", "net"]
 LABELS = [f"best_{target}" for target in TARGETS]
+# Stage 5: added after the Stage 4 diagnosis; the Stage 4 baselines (V1) are fitted without them.
+HISTORY_V2 = ["dest_hist_dow_req", "dest_hist_dow_net", "dest_hist_net_recent", "dest_hist_net_std",
+              "dest_hist_net_before", "dest_hist_net_after"]
+RELATIVE_V2 = ["dest_net_60", "dest_net_trend", "dest_hist_req", "dest_prev_net"]
+V2_COLUMNS = HISTORY_V2 + [f"{c}_{kind}" for c in RELATIVE_V2 for kind in ("gap", "rank")]
 
 
 def modelling_table_file(cfg: Config) -> Path:
@@ -34,9 +40,13 @@ def k_max(cfg: Config) -> int:
     return max([c["k_nearest"], *c["k_sensitivity"]])
 
 
-def feature_columns(table: pd.DataFrame) -> list[str]:
-    """Model inputs: every column except ids, segment, targets and labels (zone ids stay out, D6)."""
-    return [c for c in table.columns if c not in ID_COLUMNS + TARGETS + LABELS]
+def feature_columns(table: pd.DataFrame, v1: bool = False) -> list[str]:
+    """Model inputs: every column except ids, segment, targets and labels (zone ids stay out, D6).
+
+    v1=True drops the Stage 5 additions, giving the 32 features the Stage 4 baselines use.
+    """
+    skip = ID_COLUMNS + TARGETS + LABELS + (V2_COLUMNS if v1 else [])
+    return [c for c in table.columns if c not in skip]
 
 
 def _window(index: EventIndex, zones, start: np.ndarray, length: int) -> tuple[np.ndarray, np.ndarray]:
@@ -60,23 +70,42 @@ def _recent(rows: pd.DataFrame, index: EventIndex, lookbacks: list[int], bin_min
     return out
 
 
-def _history(rows: pd.DataFrame, index: EventIndex, is_workday, days: int, window: int) -> dict:
+def _history(rows: pd.DataFrame, index: EventIndex, is_workday, days: int, window: int, half_life: float) -> dict:
+    """Arrival-window history on the same-type days among the `days` days before t's day.
+
+    Means over those days (all, same weekday, weighted towards recent days), their spread, the latest
+    such day, and the means of the windows just before and after the arrival window.
+    """
     t = index.offset(rows["t"])
     arrive = t + rows["tau_min"].to_numpy()
     day = t // DAY_MINUTES
     n_days = int(day.max(initial=0)) + 1
     workday = np.array([is_workday((index.start + pd.Timedelta(days=d)).date()) for d in range(n_days)])
-    req_sum, net_sum, n = np.zeros(len(rows)), np.zeros(len(rows)), np.zeros(len(rows))
+    sums = {k: np.zeros(len(rows)) for k in ("n", "req", "net", "net2", "w", "w_net", "dow_n", "dow_req", "dow_net", "before", "after")}
     prev_net = np.full(len(rows), np.nan)
     for back in range(1, days + 1):
         same_type = workday[day - back] == workday[day]
-        req, net = _window(index, rows["dest"], arrive - back * DAY_MINUTES, window)
-        req_sum += same_type * req
-        net_sum += same_type * net
-        n += same_type
+        same_dow = same_type & (back % 7 == 0)  # same weekday, unless one of the two days is a holiday
+        weight = same_type * 0.5 ** ((back - 1) / half_life)
+        start = arrive - back * DAY_MINUTES
+        req, net = _window(index, rows["dest"], start, window)
+        for key, value in [("n", same_type), ("req", same_type * req), ("net", same_type * net),
+                           ("net2", same_type * net**2), ("w", weight), ("w_net", weight * net),
+                           ("dow_n", same_dow), ("dow_req", same_dow * req), ("dow_net", same_dow * net),
+                           ("before", same_type * _window(index, rows["dest"], start - window, window)[1]),
+                           ("after", same_type * _window(index, rows["dest"], start + window, window)[1])]:
+            sums[key] += value
         prev_net = np.where(np.isnan(prev_net) & same_type, net, prev_net)  # latest same-type day
-    with np.errstate(invalid="ignore"):
-        return {"dest_hist_req": req_sum / n, "dest_hist_net": net_sum / n, "dest_prev_net": prev_net}
+    s = sums
+    with np.errstate(invalid="ignore", divide="ignore"):
+        mean = s["net"] / s["n"]
+        return {
+            "dest_hist_req": s["req"] / s["n"], "dest_hist_net": mean, "dest_prev_net": prev_net,
+            "dest_hist_dow_req": s["dow_req"] / s["dow_n"], "dest_hist_dow_net": s["dow_net"] / s["dow_n"],
+            "dest_hist_net_recent": s["w_net"] / s["w"],
+            "dest_hist_net_std": np.sqrt(np.maximum(s["net2"] / s["n"] - mean**2, 0)),
+            "dest_hist_net_before": s["before"] / s["n"], "dest_hist_net_after": s["after"] / s["n"],
+        }
 
 
 def _approach(rows: pd.DataFrame, approach: pd.DataFrame, bin_minutes: int) -> dict:
@@ -107,16 +136,16 @@ def build_rows(
     f, bin_minutes = cfg["features"], cfg["time"]["bin_minutes"]
     if index.start != index.start.normalize():
         raise ValueError("the event index must start at midnight, so day offsets match calendar days")
-    reach = max(*f["lookback_minutes"], 2 * bin_minutes, f["history_days"] * DAY_MINUTES)
+    window = cfg["time"]["label_window_minutes"]
+    reach = max(*f["lookback_minutes"], 2 * bin_minutes, f["history_days"] * DAY_MINUTES + window)
     if len(states) and (index.offset(states["t"]) - reach).min() < 0:
         raise ValueError(f"features look back {reach} minutes, past the event index start {index.start}")
-    window = cfg["time"]["label_window_minutes"]
     rows = arrival_targets(index, states, travel_time, k_max(cfg), window)
     return rows.assign(
         is_stay=rows["rank"] == 0,
         **_calendar(rows, cfg),
         **_recent(rows, index, f["lookback_minutes"], bin_minutes),
-        **_history(rows, index, cfg.is_workday, f["history_days"], window),
+        **_history(rows, index, cfg.is_workday, f["history_days"], window, f["history_half_life_days"]),
         **_approach(rows, approach, bin_minutes),
     )
 
@@ -153,7 +182,7 @@ def candidate_view(table: pd.DataFrame, cfg: Config, k: int | None = None) -> pd
     """Rows of stay + the k nearest candidates, with within-state comparisons and the best_raw / best_net labels."""
     view = table[table["rank"] <= (k or cfg["candidates"]["k_nearest"])].copy()
     by_state = view.groupby("state_id")
-    for col in cfg["features"]["relative"]:
+    for col in cfg["features"]["relative"] + RELATIVE_V2:
         view[f"{col}_gap"] = view[col] - by_state[col].transform("max")
         view[f"{col}_rank"] = by_state[col].rank(ascending=False, method="min")
     for target in TARGETS:

@@ -1,0 +1,17 @@
+variant,model,Hit@1 %,"vs B4, pp",low,high
+"K = 7, net (main)",B0 · history,52.0,,,
+"K = 7, net (main)",B3 · random forest,53.97,,,
+"K = 7, net (main)",B4 · XGBoost,54.76,,,
+"K = 7, net (main)",B5 · cluster-informed,54.85,,,
+"K = 7, raw label",B0 · history,74.66,-0.65,-0.97,-0.38
+"K = 7, raw label",B3 · random forest,72.27,-3.04,-3.39,-2.68
+"K = 7, raw label",B4 · XGBoost,75.31,0.0,0.0,0.0
+"K = 7, raw label",B5 · cluster-informed,75.39,0.08,-0.01,0.17
+K = 5,B0 · history,55.87,-2.54,-3.16,-1.92
+K = 5,B3 · random forest,57.37,-1.03,-1.38,-0.68
+K = 5,B4 · XGBoost,58.41,0.0,0.0,0.0
+K = 5,B5 · cluster-informed,58.41,0.0,-0.19,0.17
+K = 10,B0 · history,47.77,-3.2,-3.77,-2.6
+K = 10,B3 · random forest,50.01,-0.97,-1.47,-0.54
+K = 10,B4 · XGBoost,50.97,0.0,0.0,0.0
+K = 10,B5 · cluster-informed,51.18,0.2,0.06,0.35

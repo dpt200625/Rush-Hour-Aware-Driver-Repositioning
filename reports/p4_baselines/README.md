@@ -22,9 +22,9 @@ Configurations are chosen on validation, so the numbers below are slightly optim
 | R · random | seed 42 | 12.5 (12.1–12.8) | −39.5 | 0.53 | 42.4 | — | — |
 | R · persistence | net, last 30 min | 44.0 (42.2–45.8) | −8.0 (−9.5, −6.5) | 0.81 | 12.5 | — | — |
 | **B0 · history** | 28-day net in the arrival window | **52.0** (49.2–54.5) | — | 0.85 | 9.0 | — | — |
-| B1 · kNN | k = 100, distance weights, 200 k reference rows | 52.7 (50.4–54.8) | +0.7 (−0.1, +1.4) | 0.85 | 8.7 | — | 1.9 s |
-| B2 · decision tree | depth 8, leaf 50 | 53.4 (51.0–55.7) | +1.4 (+1.0, +1.9) | 0.85 | 8.5 | 14 s | < 1 ms |
-| **B3 · random forest** | 200 trees, `max_features` 0.3, leaf 50, `max_samples` 0.25 | **54.0** (51.4–56.4) | **+2.0** (+1.6, +2.4) | 0.86 | 8.3 | 88 s | 39 ms |
+| B1 · kNN | k = 100, distance weights, 200 k reference rows | 52.7 (50.4–54.8) | +0.7 (−0.1, +1.4) | 0.85 | 8.7 | — | 3.0 s |
+| B2 · decision tree | depth 8, leaf 50 | 53.4 (51.0–55.7) | +1.4 (+1.0, +1.9) | 0.85 | 8.5 | 21 s | < 1 ms |
+| **B3 · random forest** | 200 trees, `max_features` 0.3, leaf 50, `max_samples` 0.25 | **54.0** (51.4–56.4) | **+2.0** (+1.6, +2.4) | 0.86 | 8.3 | 104 s | 51 ms |
 
 - **The models beat B0, but only by a little.** The forest adds 2.0 pp, the tree 1.4 pp; kNN's gain is not significant. Most of the signal is already in the 28-day history.
 - **Deep trees with small leaves overfit**: at depth 16 and leaf 50, train Hit@1 reaches 64 % while validation falls to 50.9 %, below B0. Leaves of 500 rows keep validation flat near 53.3 %.
@@ -52,7 +52,7 @@ Configurations are chosen on validation, so the numbers below are slightly optim
 | # | Decision | Why |
 |---|---|---|
 | Q1 | Ties broken like the label (shorter τ, then lower zone id); tie rate reported per model | the pick and the label follow one rule |
-| Q2 | kNN on 25 k train states (200 k rows), one query at k = 100 reused for k = 25 / 50 | the full train set would take about an hour per query; 1.6 min here |
+| Q2 | kNN on 25 k train states (200 k rows), one query at k = 100 reused for k = 25 / 50 | the full train set would take about an hour per query; 2.5 min here |
 | Q3 | DT: depth {4–16} × leaf {50, 500}; RF: 200 trees × `max_features` {sqrt, 0.3} × leaf {50, 200}, `max_samples` 0.25 | `max_samples` cuts the forest fit about four-fold |
 | Q4 | Validation only; raw label and K = 5 / 10 sensitivity move to Stage 5 | keeps Stage 4 short; test stays sealed |
 
