@@ -63,6 +63,7 @@ travel_time:
   # Stage 2: tau = detour(origin, destination) * distance / speed(hour, day type), fitted on these
   # partitions; refit with val added before the final test run.
   fit_partitions: [warmup, train]
+  final_fit_partitions: [warmup, train, val]   # Stage 6
 
 task:
   # Gate 1: binary "is this the best candidate" classification, ranked within each decision state.

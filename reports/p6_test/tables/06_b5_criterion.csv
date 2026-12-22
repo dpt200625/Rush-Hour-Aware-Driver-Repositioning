@@ -1,0 +1,4 @@
+scope,B4 Hit@1 %,B5 Hit@1 %,"B5 − B4, pp",low,high,B5 wins
+all states,55.96,56.06,0.1,-0.07,0.26,False
+midday 09–17,49.75,49.89,0.14,-0.13,0.41,False
+weekend / holiday,50.7,50.85,0.16,-0.15,0.46,False

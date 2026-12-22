@@ -1,0 +1,8 @@
+model,validation Hit@1 % (Stage 5),test Hit@1 %,"change, pp"
+R · persistence,44.0,45.2,1.21
+B0 · history,52.0,53.22,1.22
+B3 · random forest,53.97,55.16,1.19
+B4 · XGBoost,54.76,55.96,1.2
+B5 · cluster-informed,54.85,56.06,1.2
+Ranker · graded label,55.13,56.05,0.93
+Ref · regression,53.25,55.93,2.68

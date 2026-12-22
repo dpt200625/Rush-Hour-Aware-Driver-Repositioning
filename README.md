@@ -28,7 +28,7 @@ Models are trained on all hours; segments only slice the evaluation. The label i
 | B3 | Random Forest | Main supervised baseline |
 | B4 | XGBoost | Strong tabular baseline |
 | B5 | Cluster-Informed XGBoost | Proposed: B4 + K-means demand-profile cluster features |
-| B6 | Graph Neural Network | Optional spatial baseline |
+| B6 | Graph Neural Network | Optional spatial baseline; left for later work |
 | Ranker | XGBoost learning-to-rank | Learns the order within each decision state directly, with a binary or a graded label |
 | Ref | XGBoost regression | Predicts net demand per candidate and ranks it the same way; shows what the 0/1 label loses |
 
@@ -46,8 +46,8 @@ The stages follow the knowledge-discovery (KDD) process. When an evaluation is w
 | Preprocessing | 1: cleaning (0.88 % removed) · 2: zone × minute events | Gate 1: label changed from raw requests to net demand |
 | Transformation | 2: travel time, label · 3: features, splits | Stage 3 found approach-time leakage and went back to Stage 2 aggregation |
 | Mining / modelling | 4: baselines · 5: B4, B5, learning-to-rank | Stage 5: the XGBoost grid is flat; the gain comes from the new features |
-| Interpretation / evaluation | 4–5: validation · 6: sealed test month | Stage 4 models barely beat B0 and agree with it in 91 % of states, so Stage 5 first goes back to transformation (new history and within-state features), which adds 0.7 pp |
-| Knowledge | reports, README | |
+| Interpretation / evaluation | 4–5: validation · 6: test month, scored once | Stage 4 models barely beat B0 and agree with it in 91 % of states, so Stage 5 first goes back to transformation (new history and within-state features), which adds 0.7 pp |
+| Knowledge | reports, README | Stage 6 confirms the validation order on June; the clusters' weekend gain does not replicate |
 
 ## Dataset
 
@@ -152,6 +152,12 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/04_baselines.ipynb
 jupyter nbconvert --to notebook --execute --inplace notebooks/05_models.ipynb
 ```
 
+**Stage 6: refit on train + validation and score the test month once** (~10 min):
+
+```bash
+jupyter nbconvert --to notebook --execute --inplace notebooks/06_test.ipynb
+```
+
 | Stage | Description | Status |
 |---|---|---|
 | 1 | Download, audit and clean raw data | Done: [report](reports/p1_data_audit/README.md) |
@@ -159,7 +165,7 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/05_models.ipynb
 | 3 | Decision states, features, labels, splits, leakage checks | Done: [report](reports/p3_modelling_table/README.md) |
 | 4 | Baselines R, B0–B3 | Done: [report](reports/p4_baselines/README.md) |
 | 5 | B4, B5, learning-to-rank, ablations, SHAP | Done: [report](reports/p5_models/README.md) |
-| 6 | Final test evaluation | Planned |
+| 6 | Final test evaluation | Done: [report](reports/p6_test/README.md) |
 
 ## Results
 
@@ -170,8 +176,8 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/05_models.ipynb
 | [3 · Modelling table](reports/p3_modelling_table/README.md) | 190 k decision states, 2.09 M rows, 32 past-only features (46 after Stage 5); all leakage checks pass. One feature alone, the 28-day history (B0), already finds the net label in 55 % of train states (68 % in AM rush), which sets the bar for the models. |
 | [4 · Baselines](reports/p4_baselines/README.md) | On validation, B0 finds the label in 52.0 % of states. The best classic model, a random forest, reaches 54.0 % (+2.0 pp, 95 % CI +1.6 to +2.4 over 16 bootstrapped days); a decision tree adds 1.4 pp and kNN no significant gain. The gain is smallest in AM rush (+0.5 pp), where history is already strong. |
 | [5 · Models](reports/p5_models/README.md) | The label is noisy: even a perfect model would find it in only about 67 % of states. New history features (same weekday, recency, spread) add 0.7 pp; the best model, an XGBoost **ranker with a graded label, reaches 55.1 %** (+3.1 pp over B0, +1.2 pp over the forest). Zone clusters (B5) meet the pre-set criterion only on weekends (+0.2 pp) and barely beat random clusters. |
+| [6 · Test month](reports/p6_test/README.md) | **Final, June 2024 (93 k states, scored once):** the graded ranker finds the best zone in **56.1 %** of states, +2.8 pp over the 28-day history and +0.9 pp (95 % CI +0.5 to +1.2) over the random forest, the pre-set primary test. It ties B4 / B5 on accuracy but scores 4 × faster. Gains are largest at night, in the evening and on weekends (+3 to +4 pp) and smallest in the rush hours (+1.4 pp); zone clusters add nothing. |
 
-Test-month results come at Gate 2 (Stage 6).
 
 ## License
 
