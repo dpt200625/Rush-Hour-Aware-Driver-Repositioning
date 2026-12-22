@@ -1,0 +1,4 @@
+difference,pp,low,high
+"Method, online theta − Published ranker (frozen)",2.671,2.379,2.947
+"Method, online theta − Method, static theta",-0.076,-0.18,0.026
+"Method, online theta − Adapter without trips under way",2.512,2.176,2.827

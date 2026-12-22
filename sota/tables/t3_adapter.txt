@@ -1,0 +1,12 @@
+                                           frozen  static  online 1.0  online 0.995  online 0.98
+B0 history             recent counts only   52.00   53.49       53.48         53.51        53.50
+                       + trips under way    52.00   56.12       56.10         56.13        56.15
+frozen ranker, 38 days recent counts only   54.82   54.97       54.99         54.98        54.90
+                       + trips under way    54.82   57.35       57.31         57.35        57.40
+published ranker (P5)  recent counts only   55.13   55.24       55.20         55.23        55.16
+                       + trips under way    55.13   57.35       57.36         57.41        57.40
+theta: {'frozen score': np.float64(0.889), 'dest_hist_net': np.float64(0.234), 'inflow_surprise': np.float64(-0.856), 'req_surprise_30': np.float64(0.14), 'req_surprise_60': np.float64(0.104), 'drop_surprise_30': np.float64(0.119), 'near_req_surprise': np.float64(0.069)}
+teacher + adapter {'static': np.float64(57.62), 'online 1.0': np.float64(57.65), 'online 0.995': np.float64(57.66)} teacher alone 57.57
+control, inflow from a random day: 55.18 theta -0.029
+holdout days 4-7: frozen 56.06 static 58.92 {1.0: np.float64(58.97), 0.999: np.float64(58.96), 0.995: np.float64(59.0), 0.98: np.float64(59.07), 0.95: np.float64(59.05)}
+ms per 1k states 4.96

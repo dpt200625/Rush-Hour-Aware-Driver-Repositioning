@@ -1,0 +1,8 @@
+teacher, 200 trees x depth 6, 55 features            val 57.57
+student from labels, 60 trees x depth 4, 15 features val 56.44  3.7 ms per 1k states
+student from teacher, 60 trees x depth 4, 15 features val 55.69  3.2 ms per 1k states
+student from teacher, 20 trees x depth 3, 15 features val 55.01  2.2 ms per 1k states
+
+frozen score alone 54.82
+full feedback, online from zero 57.3
+bandit feedback (REINFORCE), best of 4 learning rates, 3 seeds: (np.float64(56.56), 0.01)

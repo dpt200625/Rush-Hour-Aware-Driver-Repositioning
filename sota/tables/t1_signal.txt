@@ -1,0 +1,11 @@
+slope of drop-off residual on inflow surprise (theory: 1): [1.556]
+
+holdout: share of expected drop-offs already under way 0.48
+  R2 of drop-off residual, inflow surprise as is: 0.623 | recent counts only: 0.538 | both: 0.74
+  R2 of request residual, recent counts: 0.568
+  Hit@1: B0 53.64 | flow balance, 0 parameters 55.09 | B0 + recent 55.08 | B0 + 4 surprises 58.50
+
+val: share of expected drop-offs already under way 0.47
+  R2 of drop-off residual, inflow surprise as is: 0.628 | recent counts only: 0.62 | both: 0.796
+  R2 of request residual, recent counts: 0.654
+  Hit@1: B0 52.00 | flow balance, 0 parameters 54.04 | B0 + recent 53.01 | B0 + 4 surprises 55.83
