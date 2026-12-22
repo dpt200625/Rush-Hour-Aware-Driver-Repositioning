@@ -47,7 +47,7 @@ The stages follow the knowledge-discovery (KDD) process. When an evaluation is w
 | Transformation | 2: travel time, label · 3: features, splits | Stage 3 found approach-time leakage and went back to Stage 2 aggregation |
 | Mining / modelling | 4: baselines · 5: B4, B5, learning-to-rank | Stage 5: the XGBoost grid is flat; the gain comes from the new features |
 | Interpretation / evaluation | 4–5: validation · 6: test month, scored once | Stage 4 models barely beat B0 and agree with it in 91 % of states, so Stage 5 first goes back to transformation (new history and within-state features), which adds 0.7 pp |
-| Knowledge | reports, README | Stage 6 confirms the validation order on June; the clusters' weekend gain does not replicate |
+| Knowledge | reports, README | Stage 6 confirms on June that the ranker beats the forest; its lead over B4 / B5 and the clusters' weekend gain do not replicate |
 
 ## Dataset
 

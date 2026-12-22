@@ -31,7 +31,7 @@ All leakage checks pass on June, including Juneteenth and the last bin of the mo
 
 - **The primary hypothesis holds**: the ranker beats the Stage 4 forest by +0.89 pp (+0.53, +1.23).
 - **The boosted models are tied** at 55.9–56.1 %; the ranker's lead over B4 on validation does not carry over. The ranker keeps the best NDCG@3 and regret and scores about 4 × faster than B4.
-- **Validation carried over**: every model is about 1.2 pp higher on June than on validation, B0 included, so June is a slightly easier month and the order holds.
+- **Validation mostly carried over**: five of the seven models are about 1.2 pp higher on June than on validation, B0 included, so June is a slightly easier month. The ranker gains 0.9 pp and the regression 2.7 pp, which moves the regression ahead of the forest.
 
 ## By segment
 
