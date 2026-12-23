@@ -72,5 +72,6 @@ def test_served_ranking_matches_the_batch_scores(july):
 def test_served_ranking_does_not_use_the_future(july):
     t, events = TIMES[0], july["events"]
     full, cut = ranked(july, events, t), ranked(july, events[events["minute"] < t], t)
-    pd.testing.assert_frame_equal(full.drop(columns="net"), cut.drop(columns="net"))
+    inputs = ["origin", "dest", "tau_min", "score"]
+    pd.testing.assert_frame_equal(full[inputs], cut[inputs])
     assert not full["net"].equals(cut["net"])

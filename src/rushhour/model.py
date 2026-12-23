@@ -58,7 +58,7 @@ class Model:
 
 
 def rank_zones(model: Model, city: City, approach: pd.DataFrame, travel_time: pd.DataFrame, cfg: Config, t: pd.Timestamp) -> pd.DataFrame:
-    """The 8 candidates of every zone at time t, best first. `net` is what really happened; no input uses it."""
+    """The 8 candidates of every zone at time t, best first. `net` and `best_net` are what really happened; no input uses them."""
     states = pd.DataFrame({"origin": city.zones, "t": t, "workday": cfg.is_workday(t.date())})
     rows = build_rows(city.index, states, approach, travel_time, cfg)
     rows = rows.astype({c: "float32" for c in rows.select_dtypes("float64")})    # as in training, or tree splits can flip
@@ -66,4 +66,4 @@ def rank_zones(model: Model, city: City, approach: pd.DataFrame, travel_time: pd
     rows = rows.sort_values(["origin", *TIE_BREAK], ignore_index=True)
     rows["score"] = model.score(rows, city.at(t), cfg)
     rows = rows.sort_values(["origin", "score"], ascending=[True, False], kind="stable", ignore_index=True)
-    return rows[["origin", "dest", "tau_min", "score", "net"]]
+    return rows[["origin", "dest", "tau_min", "score", "net", "best_net"]]

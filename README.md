@@ -200,6 +200,14 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/06_test.ipynb
 python -m rushhour.train         # writes models/flow_balance.joblib and prints July Hit@1: 59.75 %
 ```
 
+**Run the demo and the API** on the July 2024 replay; both use the same prediction code:
+
+```bash
+streamlit run demo/app.py        # map: pick a moment, click the driver's zone, compare with what happened
+uvicorn rushhour.api:app         # docs at http://localhost:8000/docs
+curl "http://localhost:8000/recommend?zone=239&time=2024-07-10T17:30&k=3"
+```
+
 | Stage | Description | Status |
 |---|---|---|
 | 1 | Download, audit and clean raw data | Done: [report](reports/p1_data_audit/README.md) |
