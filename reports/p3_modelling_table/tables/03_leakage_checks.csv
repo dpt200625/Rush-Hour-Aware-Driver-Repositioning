@@ -1,0 +1,9 @@
+check,rows,passed
+time travel at 2024-04-01 00:00 (night),715,True
+time travel at 2024-04-02 08:00 (am_rush),726,True
+time travel at 2024-04-13 03:30 (weekend),704,True
+time travel at 2024-05-15 23:00 (evening),715,True
+time travel at 2024-05-16 00:00 (night),715,True
+time travel at 2024-05-27 17:30 (weekend),704,True
+"one split per state, t inside it",2092002,True
+label windows end inside their split,2092002,True

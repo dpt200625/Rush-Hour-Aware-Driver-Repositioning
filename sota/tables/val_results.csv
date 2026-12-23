@@ -1,0 +1,8 @@
+model,Hit@1 %,NDCG@3,regret,pp,low,high
+B0 · history,52.001,0.854,9.028,-3.124,-3.892,-2.354
+Published ranker (frozen),55.125,0.868,7.707,0.0,0.0,0.0
+"Flow balance, 0 parameters",54.04,0.868,8.259,-1.086,-2.085,-0.118
+Adapter without trips under way,55.163,0.868,7.731,0.038,-0.124,0.184
+Method without the ranker,56.784,0.885,6.991,1.658,1.031,2.293
+"Method, static theta",57.883,0.888,6.657,2.758,2.342,3.199
+"Method, online theta",57.929,0.887,6.67,2.804,2.404,3.215

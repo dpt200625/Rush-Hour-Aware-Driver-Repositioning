@@ -1,0 +1,8 @@
+head R2 holdout 0.367
+head R2 val 0.362
+frozen + 6 terms                                 val 57.35 [ 0.89  0.23 -0.86  0.14  0.1   0.12  0.07]
+frozen + head only                               val 57.48 [0.63 0.51 0.82]
+frozen + 6 terms + head                          val 58.01 [ 0.77  0.38 -0.33 -0.02  0.02  0.15  0.06  0.66]
+B0 + head only, no ranker                        val 56.77 [0.   1.12 1.13]
+retrained + flow gaps + head                     val 57.85 [ 0.91  0.19  0.17 -0.01 -0.    0.03  0.07  0.38]
+bound: perfect ETA for trips under way           val 58.50 [ 0.8   0.36 -0.45  0.02  0.04  0.17  0.07  0.54 -0.66]

@@ -1,0 +1,10 @@
+variant,compared with,features,"vs base, pp",low,high,Hit@1 %
+B5 − cluster ids,B5 · cluster-informed,47,-0.03,-0.17,0.1,54.82
+B5 − cluster profile,B5 · cluster-informed,49,-0.08,-0.26,0.09,54.77
+B5 · shuffled clusters,B5 · cluster-informed,50,-0.18,-0.37,0.02,54.67
+B5 + zone ids,B5 · cluster-informed,52,0.13,-0.12,0.36,54.99
+B4 on V1 features,B4 · XGBoost,32,-0.69,-0.95,-0.44,54.07
+B4 − history,B4 · XGBoost,31,-5.49,-6.34,-4.56,49.28
+B4 − recent,B4 · XGBoost,27,-1.43,-1.7,-1.14,53.33
+B4 − approach,B4 · XGBoost,43,0.02,-0.15,0.2,54.78
+B4 − within state,B4 · XGBoost,34,-0.71,-1.14,-0.29,54.06

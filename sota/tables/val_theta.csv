@@ -1,0 +1,9 @@
+term,start,low,high,end
+frozen score,0.769,0.703,0.966,0.864
+dest_hist_net,0.376,0.148,0.519,0.293
+inflow_surprise,-0.314,-0.629,-0.211,-0.629
+req_surprise_30,-0.026,-0.201,0.085,-0.01
+req_surprise_60,0.013,-0.081,0.082,0.011
+drop_surprise_30,0.152,0.099,0.247,0.168
+near_req_surprise,0.056,-0.109,0.186,0.048
+head,0.68,0.409,1.037,0.532

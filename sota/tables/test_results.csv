@@ -1,0 +1,11 @@
+model,Hit@1 %,NDCG@3,regret,pp,low,high
+B3 · random forest,55.162,0.863,8.021,-0.892,-1.234,-0.527
+B4 · XGBoost,55.964,0.867,7.747,-0.091,-0.304,0.142
+B0 · history,53.224,0.857,8.867,-2.831,-3.497,-2.271
+Published ranker (frozen),56.054,0.871,7.594,0.0,0.0,0.0
+"Flow balance, 0 parameters",55.112,0.875,8.069,-0.942,-1.673,-0.226
+Adapter without trips under way,56.084,0.871,7.589,0.03,-0.079,0.148
+Method without the ranker,58.446,0.891,6.607,2.392,1.814,2.96
+"Method, static theta",59.209,0.893,6.374,3.155,2.61,3.737
+"Method, online theta",59.167,0.893,6.387,3.112,2.557,3.723
+Ranker retrained with flow features,58.938,0.892,6.443,2.884,2.386,3.405

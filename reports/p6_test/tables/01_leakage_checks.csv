@@ -1,0 +1,7 @@
+check,rows,passed
+time travel at 2024-06-01 00:00 (weekend),715,True
+time travel at 2024-06-12 08:00 (am_rush),726,True
+time travel at 2024-06-19 17:30 (weekend),726,True
+time travel at 2024-06-30 23:00 (weekend),715,True
+"one split per state, t inside it",3122625,True
+one best candidate per state (K = 7),2271000,True

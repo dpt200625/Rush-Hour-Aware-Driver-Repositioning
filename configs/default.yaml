@@ -63,6 +63,7 @@ travel_time:
   # Stage 2: tau = detour(origin, destination) * distance / speed(hour, day type), fitted on these
   # partitions; refit with val added before the final test run.
   fit_partitions: [warmup, train]
+  final_fit_partitions: [warmup, train, val]   # Stage 6
 
 task:
   # Gate 1: binary "is this the best candidate" classification, ranked within each decision state.
@@ -80,6 +81,13 @@ features:
   # D6: main B4/B5 comparison without zone-ID features; with-ID run is an ablation.
   use_zone_id: false
   lookback_minutes: [30, 60, 120]
+  # P3: candidate history = mean over the same-type days (workday or not) among the last 28 days
+  # before the decision day, taken in the arrival window; never includes the decision day.
+  history_days: 28
+  # P5: the recency-weighted history halves a day's weight every 7 days.
+  history_half_life_days: 7
+  # P3: gap to the best candidate and rank within the state, recomputed for every K.
+  relative: [dest_net_30, dest_hist_net]
 
 baselines:
   # D7: reference baselines added to B0-B5.
@@ -87,7 +95,11 @@ baselines:
 
 evaluation:
   ndcg_k: 3
-  ndcg_gain: log1p
+  # P3: net can be negative, so gain = log1p(max(net, 0)); states where no candidate is positive
+  # have no ideal ranking and are reported separately.
+  ndcg_gain: log1p_positive
+  # regret = net of the best candidate - net of the chosen one
+  secondary: [pr_auc, regret, mean_tau, inference_time]
   # D8: paired block bootstrap over days; refit on train+val before the single test run.
   bootstrap: {unit: day, n_resamples: 1000}
   refit_on_train_val: true

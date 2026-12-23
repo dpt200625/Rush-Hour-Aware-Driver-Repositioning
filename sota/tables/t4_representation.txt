@@ -1,0 +1,22 @@
+own-zone model, 4 inputs            R2 holdout 0.314  val 0.278
+  + city representation, ridge   300, rank 1   R2 holdout 0.328  val 0.304
+  + city representation, ridge   300, rank 2   R2 holdout 0.335  val 0.316
+  + city representation, ridge   300, rank 4   R2 holdout 0.335  val 0.316
+  + city representation, ridge   300, rank 8   R2 holdout 0.329  val 0.312
+  + city representation, ridge   300, rank 66  R2 holdout 0.296  val 0.286
+  + city representation, ridge  3000, rank 1   R2 holdout 0.328  val 0.302
+  + city representation, ridge  3000, rank 2   R2 holdout 0.337  val 0.313
+  + city representation, ridge  3000, rank 4   R2 holdout 0.340  val 0.315
+  + city representation, ridge  3000, rank 8   R2 holdout 0.340  val 0.316
+  + city representation, ridge  3000, rank 66  R2 holdout 0.343  val 0.319
+  + city representation, ridge 30000, rank 1   R2 holdout 0.321  val 0.287
+  + city representation, ridge 30000, rank 2   R2 holdout 0.326  val 0.292
+  + city representation, ridge 30000, rank 4   R2 holdout 0.328  val 0.295
+  + city representation, ridge 30000, rank 8   R2 holdout 0.328  val 0.296
+  + city representation, ridge 30000, rank 66  R2 holdout 0.329  val 0.297
+chosen on holdout: (3000, 66)
+
+adapter                                      val Hit@1 57.35
+adapter + city representation                val Hit@1 57.57
+oracle: exact total drop-offs                val Hit@1 61.67
+oracle: exact requests                       val Hit@1 74.60
