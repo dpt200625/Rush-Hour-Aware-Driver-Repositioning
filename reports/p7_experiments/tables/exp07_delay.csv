@@ -1,0 +1,36 @@
+late_min,model,hit,low,high,p
+0,ranker,57.0038,55.4547,58.5483,
+0,method,59.75,58.2099,61.2489,
+0,"method, online weights",59.6704,58.1629,61.1214,
+0,"method, history as seen",59.7448,58.2013,61.2429,
+0,method − ranker,2.7462,2.4422,3.0503,0.0001
+0,"method, online weights − ranker",2.6666,2.3745,2.9482,0.0001
+0,"method, history as seen − ranker",2.741,2.4319,3.0522,0.0001
+5,ranker,56.8871,55.3361,58.4037,
+5,method,58.412,56.7254,60.0275,
+5,"method, online weights",58.4182,56.7883,59.9739,
+5,"method, history as seen",58.3976,56.7659,60.009,
+5,method − ranker,1.525,1.1455,1.8876,0.0001
+5,"method, online weights − ranker",1.5311,1.2142,1.8374,0.0001
+5,"method, history as seen − ranker",1.5105,1.1715,1.8617,0.0001
+10,ranker,56.698,55.1439,58.2354,
+10,method,57.0028,55.3499,58.6088,
+10,"method, online weights",57.6537,56.0748,59.1598,
+10,"method, history as seen",57.1495,55.5259,58.7319,
+10,method − ranker,0.3048,0.0114,0.5585,0.0338
+10,"method, online weights − ranker",0.9557,0.7633,1.1555,0.0001
+10,"method, history as seen − ranker",0.4515,0.1247,0.7894,0.0106
+15,ranker,56.5999,55.0183,58.1591,
+15,method,56.1246,54.422,57.7107,
+15,"method, online weights",57.0049,55.3755,58.5629,
+15,"method, history as seen",56.3819,54.7376,57.9458,
+15,method − ranker,-0.4753,-0.7911,-0.185,0.0064
+15,"method, online weights − ranker",0.405,0.1909,0.6176,0.002
+15,"method, history as seen − ranker",-0.218,-0.5079,0.0764,0.152
+30,ranker,56.1277,54.5038,57.7426,
+30,method,54.736,53.0378,56.3421,
+30,"method, online weights",56.4232,54.7698,57.9696,
+30,"method, history as seen",55.109,53.402,56.7067,
+30,method − ranker,-1.3917,-1.8088,-1.0159,0.0001
+30,"method, online weights − ranker",0.2955,0.039,0.5534,0.0351
+30,"method, history as seen − ranker",-1.0187,-1.437,-0.5843,0.0001

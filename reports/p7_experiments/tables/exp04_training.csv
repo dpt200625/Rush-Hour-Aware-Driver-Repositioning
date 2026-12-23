@@ -1,0 +1,6 @@
+model,seconds,low,high,peak_mb,nodes,kb
+B3 · random forest,181.381,150.445,209.227,509.546,1310412,104900.725
+B4 · XGBoost,72.492,68.314,79.926,1021.272,52320,2198.465
+Ranker · graded label,39.778,38.999,40.577,1116.336,22526,907.572
+"Ranker retrained, same inputs",41.464,41.089,41.735,1217.634,23414,932.51
+Adapter (head + weights),9.147,9.078,9.209,512.152,8380,384.497

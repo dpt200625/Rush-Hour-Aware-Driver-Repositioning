@@ -1,0 +1,64 @@
+noise,share,model,hit,low,high,seed_sd,p
+lost trips,0,ranker,57.0038,55.4547,58.5483,0.0,
+lost trips,0,method,59.75,58.2099,61.2489,0.0,
+lost trips,0,"method, online weights",59.6704,58.1629,61.1214,0.0,
+lost trips,0,"method, history as seen",59.7448,58.2013,61.2429,0.0,
+lost trips,0,method − ranker,2.7462,2.4422,3.0503,,0.0001
+lost trips,0,"method, online weights − ranker",2.6666,2.3745,2.9482,,0.0001
+lost trips,0,"method, history as seen − ranker",2.741,2.4319,3.0522,,0.0001
+lost trips,5,ranker,56.9838,55.4431,58.5095,0.011,
+lost trips,5,method,59.5289,57.9714,61.0678,0.0241,
+lost trips,5,"method, online weights",59.5554,57.9971,61.062,0.0234,
+lost trips,5,"method, history as seen",59.627,58.0761,61.1636,0.0301,
+lost trips,5,method − ranker,2.545,2.2478,2.8586,,0.0001
+lost trips,5,"method, online weights − ranker",2.5715,2.2699,2.8744,,0.0001
+lost trips,5,"method, history as seen − ranker",2.6432,2.3362,2.9572,,0.0001
+lost trips,10,ranker,56.9167,55.3695,58.4648,0.0728,
+lost trips,10,method,59.3188,57.7435,60.8412,0.0767,
+lost trips,10,"method, online weights",59.3464,57.8043,60.8837,0.073,
+lost trips,10,"method, history as seen",59.461,57.9071,60.975,0.0622,
+lost trips,10,method − ranker,2.4021,2.055,2.7217,,0.0001
+lost trips,10,"method, online weights − ranker",2.4297,2.0866,2.745,,0.0001
+lost trips,10,"method, history as seen − ranker",2.5443,2.2775,2.7896,,0.0001
+lost trips,20,ranker,56.7896,55.2082,58.3199,0.0485,
+lost trips,20,method,58.89,57.2809,60.4914,0.0765,
+lost trips,20,"method, online weights",58.9038,57.3077,60.4621,0.0466,
+lost trips,20,"method, history as seen",59.2172,57.6868,60.7456,0.0819,
+lost trips,20,method − ranker,2.1004,1.7714,2.426,,0.0001
+lost trips,20,"method, online weights − ranker",2.1142,1.7827,2.4249,,0.0001
+lost trips,20,"method, history as seen − ranker",2.4276,2.1991,2.6571,,0.0001
+lost trips,40,ranker,56.5079,54.8918,58.083,0.03,
+lost trips,40,method,57.5039,55.795,59.1913,0.0624,
+lost trips,40,"method, online weights",57.8038,56.1677,59.3821,0.0732,
+lost trips,40,"method, history as seen",58.452,56.899,60.0019,0.0819,
+lost trips,40,method − ranker,0.996,0.6394,1.3114,,0.0001
+lost trips,40,"method, online weights − ranker",1.2959,1.0279,1.5588,,0.0001
+lost trips,40,"method, history as seen − ranker",1.9441,1.7319,2.1442,,0.0001
+wrong destination,0,ranker,57.0038,55.4547,58.5483,0.0,
+wrong destination,0,method,59.75,58.2099,61.2489,0.0,
+wrong destination,0,"method, online weights",59.6704,58.1629,61.1214,0.0,
+wrong destination,0,"method, history as seen",59.7448,58.2013,61.2429,0.0,
+wrong destination,0,method − ranker,2.7462,2.4422,3.0503,,0.0001
+wrong destination,0,"method, online weights − ranker",2.6666,2.3745,2.9482,,0.0001
+wrong destination,0,"method, history as seen − ranker",2.741,2.4319,3.0522,,0.0001
+wrong destination,10,ranker,57.0038,55.4547,58.5483,0.0,
+wrong destination,10,method,58.6841,57.0744,60.221,0.0782,
+wrong destination,10,"method, online weights",58.8728,57.389,60.3429,0.0059,
+wrong destination,10,"method, history as seen",58.9396,57.384,60.4214,0.0378,
+wrong destination,10,method − ranker,1.6803,1.3875,1.9767,,0.0001
+wrong destination,10,"method, online weights − ranker",1.869,1.6022,2.1484,,0.0001
+wrong destination,10,"method, history as seen − ranker",1.9358,1.6638,2.2105,,0.0001
+wrong destination,20,ranker,57.0038,55.4547,58.5483,0.0,
+wrong destination,20,method,57.2249,55.562,58.8484,0.0708,
+wrong destination,20,"method, online weights",58.1455,56.6391,59.6174,0.0807,
+wrong destination,20,"method, history as seen",58.1062,56.4966,59.6498,0.0872,
+wrong destination,20,method − ranker,0.2211,-0.1721,0.6079,,0.2904
+wrong destination,20,"method, online weights − ranker",1.1416,0.8915,1.4111,,0.0001
+wrong destination,20,"method, history as seen − ranker",1.1024,0.7698,1.4129,,0.0001
+wrong destination,40,ranker,57.0038,55.4547,58.5483,0.0,
+wrong destination,40,method,53.6195,51.9568,55.2035,0.186,
+wrong destination,40,"method, online weights",57.2983,55.8248,58.7705,0.0486,
+wrong destination,40,"method, history as seen",56.2999,54.6378,57.9042,0.2,
+wrong destination,40,method − ranker,-3.3843,-3.8146,-3.0002,,0.0001
+wrong destination,40,"method, online weights − ranker",0.2945,0.0386,0.5482,,0.031
+wrong destination,40,"method, history as seen − ranker",-0.7039,-1.1005,-0.3475,,0.0012

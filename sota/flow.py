@@ -41,6 +41,7 @@ class City:
     cum: np.ndarray         # expected drop-offs of trips under way: time x zone x offset
     index: EventIndex
     near: np.ndarray        # zone x zone weights: the mean of the 5 nearest zones
+    live: City | None = None    # the feed seen at decision time, when it differs from the settled records
 
     @classmethod
     def load(cls, cfg, end="2024-07-01", events: pd.DataFrame | None = None, cum: np.ndarray | None = None) -> City:
@@ -63,8 +64,12 @@ class City:
         last = c.shape[1] - 1
         return (c[:, np.clip(at + stop, 0, last)] - c[:, np.clip(at + start, 0, last)]).T.astype("float64")
 
-    def surprise(self, x: np.ndarray) -> np.ndarray:
-        return x - same_type_mean(x, self.workday)
+    def surprise(self, kind: str, start: int, stop: int) -> np.ndarray:
+        """Events now, as the feed shows them, minus the usual number from the settled records."""
+        return (self.live or self).count(kind, start, stop) - same_type_mean(self.count(kind, start, stop), self.workday)
+
+    def inflow_surprise(self) -> np.ndarray:
+        return (self.live or self).cum - same_type_mean(self.cum, self.workday)
 
 
 def flow_features(rows: pd.DataFrame, city: City) -> pd.DataFrame:
@@ -80,13 +85,13 @@ def flow_features(rows: pd.DataFrame, city: City) -> pd.DataFrame:
             return c[ti, zi, i] * (1 - (m - i)) + c[ti, zi, i + 1] * (m - i)
         return at_offset(tau + WINDOW) - at_offset(tau)
 
-    cum_surprise = city.surprise(city.cum)
-    req_30 = city.surprise(city.count("requests", -30, 0))
+    cum_surprise = city.inflow_surprise()
+    req_30 = city.surprise("requests", -30, 0)
     out = {
-        "inflow": window(city.cum), "inflow_surprise": window(cum_surprise),
+        "inflow": window((city.live or city).cum), "inflow_surprise": window(cum_surprise),
         "req_surprise_30": req_30[ti, zi],
-        "req_surprise_60": city.surprise(city.count("requests", -60, -30))[ti, zi],
-        "drop_surprise_30": city.surprise(city.count("dropoffs", -30, 0))[ti, zi],
+        "req_surprise_60": city.surprise("requests", -60, -30)[ti, zi],
+        "drop_surprise_30": city.surprise("dropoffs", -30, 0)[ti, zi],
         "near_req_surprise": (req_30 @ city.near.T)[ti, zi],
         "city_req_surprise": req_30.sum(1)[ti], "city_inflow_surprise": cum_surprise[:, :, 6].sum(1)[ti],
     }
@@ -100,16 +105,17 @@ def head_inputs(city: City) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
 
     Surprises are divided by sqrt(usual requests + usual drop-offs + 1) of the arrival window.
     """
-    req = {a: city.surprise(city.count("requests", a, b)) for a, b in [(-10, 0), (-20, -10), (-30, -20), (-60, -30), (-120, -60), (-240, -120)]}
-    drop = {a: city.surprise(city.count("dropoffs", a, b)) for a, b in [(-10, 0), (-30, -10), (-60, -30), (-120, -60)]}
+    req = {a: city.surprise("requests", a, b) for a, b in [(-10, 0), (-20, -10), (-30, -20), (-60, -30), (-120, -60), (-240, -120)]}
+    drop = {a: city.surprise("dropoffs", a, b) for a, b in [(-10, 0), (-30, -10), (-60, -30), (-120, -60)]}
     last_30 = req[-10] + req[-20] + req[-30]
+    cum_surprise = city.inflow_surprise()
     shape = (len(city.times), len(city.zones))
     hour = (city.times.hour + city.times.minute / 60).to_numpy()
     inputs, target, scale = [], [], []
     for tau in TAUS:
         r, d = city.count("requests", tau, tau + WINDOW), city.count("dropoffs", tau, tau + WINDOW)
         usual_r, usual_d = same_type_mean(r, city.workday), same_type_mean(d, city.workday)
-        inflow = city.surprise(city.cum[:, :, (tau + WINDOW) // 5] - city.cum[:, :, tau // 5])
+        inflow = cum_surprise[:, :, (tau + WINDOW) // 5] - cum_surprise[:, :, tau // 5]
         s = np.sqrt(usual_r + usual_d + 1)
         columns = [*(x / s for x in req.values()), *(x / s for x in drop.values()), inflow / s,
                    last_30 @ city.near.T / s, inflow @ city.near.T / s, drop[-30] @ city.near.T / s,

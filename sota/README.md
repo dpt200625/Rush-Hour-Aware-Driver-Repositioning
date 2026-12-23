@@ -22,7 +22,7 @@ could see: drivers who are still carrying a passenger at time *t* and will be fr
 | Hypothesis | June | July | Verdict |
 |---|---:|---:|---|
 | H1: the method beats the published ranker | +3.11 (+2.56, +3.72) | +2.67 (+2.38, +2.95) | **confirmed twice** |
-| H2: online updating beats a fixed theta | −0.04 (−0.16, +0.09) | −0.08 (−0.18, +0.03) | **not supported**; use the fixed theta |
+| H2: online updating beats a fixed theta | −0.04 (−0.16, +0.09) | −0.08 (−0.18, +0.03) | **not supported** on a clean feed; it does help when the feed is late ([Stage 7](../reports/p7_experiments/README.md)) |
 | H3: the gain needs trips under way | +3.08 (+2.53, +3.66) | +2.51 (+2.18, +2.83) | **confirmed twice** |
 
 The lead over B0 about doubles: 2.8 to 5.9 pp in June, 3.0 to 5.7 pp in July.
@@ -78,7 +78,7 @@ It becomes the right tool once many drivers follow the advice or income is summe
 
 - **Run time, June batch on this laptop's CPU, per 1,000 states:** ranker 17 ms, surprises and head 39 ms, adapter 4 ms. The sum, about 60 ms, is close to the
   forest (56 ms) and B4 (71 ms) but slower than the ranker alone; without the ranker it is about 43 ms. Building the inflow for all four months takes about a minute.
-  Latency for a single live request was not measured.
+  A single live request takes about 0.3 s from raw events ([Stage 7](../reports/p7_experiments/README.md), exp 05).
 
 ## 3. Survey
 
@@ -130,7 +130,7 @@ The adapter acts as the distilled form: the method without the 202-tree ranker k
 
 ## 5. Limits
 
-- **It assumes platform-level data.** Destinations and progress of Uber and Lyft trips together are in the TLC records, but no single company sees both, and a single driver sees neither. One-company performance was not tested.
+- **It was built on platform-level data.** Destinations and progress of Uber and Lyft trips together are in the TLC records, but no single company sees both, and a single driver sees neither. Rebuilt from one company's trips, the gain remains: +3.0 pp for Uber, +4.1 pp for Lyft ([Stage 7](../reports/p7_experiments/README.md), exp 08).
 - **Two summer months of one year.** July is a clean confirmation, but no other season or city was tested.
 - **"SOTA" holds only against this project's models.** There is no public benchmark for this task. A short search found repositioning work that simulates future vehicle states, so using future supply is not new in itself; no exact match for this estimator was found, which is not proof of novelty.
 - The destination is the recorded drop-off zone; a rider may change it during the trip.

@@ -1,0 +1,9 @@
+model,inputs,tree_nodes,weights,kb,july_hit
+B0 · history,1,0.0,0,0.0,54.0
+"Flow balance, 0 parameters",2,0.0,0,0.0,56.0
+B3 · random forest,32,1310412.0,0,104900.7,55.8
+B4 · XGBoost,46,52320.0,0,2198.5,56.7
+Ranker (frozen),50,22526.0,0,907.6,57.0
+Method without the ranker,27,8380.0,7,384.5,59.0
+"Ranker retrained, same inputs",55,23414.0,0,932.5,59.6
+Method,77,30906.0,8,1292.1,59.8

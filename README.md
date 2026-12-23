@@ -2,6 +2,37 @@
 
 After a ride-hailing driver drops off a passenger in zone *i* at time *t*, which nearby zone offers the best chance of the next pickup? This project ranks candidate destination zones by predicted near-future demand, net of competing drivers, and studies how the answer changes between the **morning and evening rush hours** and **normal hours** in New York City.
 
+**Result.** The final method finds the best of 8 zones in **59.8 %** of states in July 2024, a month never opened during development. The 28-day history reaches 54.0 % and the best earlier model 57.0 %.
+
+## Final method: flow-balance adapter
+
+![Flow and architecture](reports/p7_experiments/figures/architecture.svg)
+
+Drivers who are still carrying a passenger will soon be free and compete for the next request. The method predicts where they will arrive, compares that and the recent counts with the usual level, and corrects a frozen XGBoost ranker with 8 readable weights. Code and theory: [`sota/`](sota/README.md).
+
+### Accuracy
+
+![Accuracy](reports/p7_experiments/figures/accuracy.png)
+
+- It beats every earlier model in both test months: +2.9 pp over the ranker (95 % CI +2.6 to +3.3) and +5.9 pp over the 28-day history.
+- Trips under way create almost all of the gain. A ranker retrained with the same new inputs comes within 0.2 pp.
+
+### Efficiency
+
+![Efficiency](reports/p7_experiments/figures/efficiency.png)
+
+- One answer from raw events takes about 0.3 s on a laptop CPU, 80 ms more than the ranker. This misses the 100 ms target set beforehand.
+- All 66 zones together take about as long as one answer, so the city can be refreshed every minute and each request becomes a lookup.
+
+### Robustness
+
+![Robustness](reports/p7_experiments/figures/robustness.png)
+
+- With 20 % of live trips lost the method keeps a lead of +2.1 pp. Built from Uber trips only, it still leads by +3.0 pp.
+- **It needs fresh data:** with a feed 15 minutes late, fixed weights fall below the ranker (−0.5 pp). Online weights stayed above it in every case tested, but were added after seeing this result.
+
+All 16 experiments, including those that failed: [report](reports/p7_experiments/README.md) · [scripts](experiments).
+
 ## Task
 
 | | |
@@ -27,10 +58,11 @@ Models are trained on all hours; segments only slice the evaluation. The label i
 | B2 | Decision Tree | Interpretable classifier |
 | B3 | Random Forest | Main supervised baseline |
 | B4 | XGBoost | Strong tabular baseline |
-| B5 | Cluster-Informed XGBoost | Proposed: B4 + K-means demand-profile cluster features |
+| B5 | Cluster-Informed XGBoost | First proposal: B4 + K-means demand-profile cluster features |
 | B6 | Graph Neural Network | Optional spatial baseline; left for later work |
 | Ranker | XGBoost learning-to-rank | Learns the order within each decision state directly, with a binary or a graded label |
 | Ref | XGBoost regression | Predicts net demand per candidate and ranks it the same way; shows what the 0/1 label loses |
+| **Final** | Flow-balance adapter | Frozen ranker corrected by trips under way and recent surprises |
 
 All models share the same candidates, labels, splits and metrics. K-means is used only to build features for B5, and it is fitted on the training period only.
 
@@ -46,7 +78,7 @@ The stages follow the knowledge-discovery (KDD) process. When an evaluation is w
 | Preprocessing | 1: cleaning (0.88 % removed) · 2: zone × minute events | Gate 1: label changed from raw requests to net demand |
 | Transformation | 2: travel time, label · 3: features, splits | Stage 3 found approach-time leakage and went back to Stage 2 aggregation |
 | Mining / modelling | 4: baselines · 5: B4, B5, learning-to-rank | Stage 5: the XGBoost grid is flat; the gain comes from the new features |
-| Interpretation / evaluation | 4–5: validation · 6: test month, scored once | Stage 4 models barely beat B0 and agree with it in 91 % of states, so Stage 5 first goes back to transformation (new history and within-state features), which adds 0.7 pp |
+| Interpretation / evaluation | 4–5: validation · 6: test month, scored once · 7: fresh month and 16 experiments | Stage 4 models barely beat B0 and agree with it in 91 % of states, so Stage 5 first goes back to transformation (new history and within-state features), which adds 0.7 pp |
 | Knowledge | reports, README | Stage 6 confirms on June that the ranker beats the forest; its lead over B4 / B5 and the clusters' weekend gain do not replicate |
 
 ## Dataset
@@ -67,6 +99,7 @@ The stages follow the knowledge-discovery (KDD) process. When an evaluation is w
 | `fhvhv_tripdata_2024-04.parquet` | 19,733,038 | 476 MB | Train |
 | `fhvhv_tripdata_2024-05.parquet` | 20,704,538 | 499 MB | Train / validation |
 | `fhvhv_tripdata_2024-06.parquet` | 20,123,226 | 484 MB | Test |
+| `fhvhv_tripdata_2024-07.parquet` | 19,182,934 | 468 MB | Fresh test for the final method |
 
 Each file is available at `https://d37ci6vzurychx.cloudfront.net/trip-data/<file>`.
 
@@ -80,15 +113,16 @@ Each file is available at `https://d37ci6vzurychx.cloudfront.net/trip-data/<file
 | Train | 2024-04-01 – 2024-05-15 |
 | Validation | 2024-05-16 – 2024-05-31 |
 | Test | 2024-06-01 – 2024-06-30 |
+| Fresh test | 2024-07-01 – 2024-07-31 |
 
-**Scope.** The study covers Manhattan taxi zones, excluding the island zones 103–105. Holidays (2024-05-27, 2024-06-19) are not treated as weekdays.
+**Scope.** The study covers Manhattan taxi zones, excluding the island zones 103–105. Holidays (2024-05-27, 2024-06-19, 2024-07-04) are not treated as weekdays.
 
 **Citation.**
 
 ```bibtex
 @misc{nyctlc_hvfhv_2024,
   author       = {{NYC Taxi and Limousine Commission}},
-  title        = {{TLC Trip Record Data: High Volume For-Hire Vehicle Trip Records, March--June 2024}},
+  title        = {{TLC Trip Record Data: High Volume For-Hire Vehicle Trip Records, March--July 2024}},
   howpublished = {\url{https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page}},
   note         = {Accessed 2026-10-26}
 }
@@ -158,6 +192,8 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/05_models.ipynb
 jupyter nbconvert --to notebook --execute --inplace notebooks/06_test.ipynb
 ```
 
+**Final method and Stage 7: build the final method, fetch July, run the experiments**: see [`sota/`](sota/README.md#run) and the [Stage 7 report](reports/p7_experiments/README.md#run).
+
 | Stage | Description | Status |
 |---|---|---|
 | 1 | Download, audit and clean raw data | Done: [report](reports/p1_data_audit/README.md) |
@@ -165,7 +201,8 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/06_test.ipynb
 | 3 | Decision states, features, labels, splits, leakage checks | Done: [report](reports/p3_modelling_table/README.md) |
 | 4 | Baselines R, B0–B3 | Done: [report](reports/p4_baselines/README.md) |
 | 5 | B4, B5, learning-to-rank, ablations, SHAP | Done: [report](reports/p5_models/README.md) |
-| 6 | Final test evaluation | Done: [report](reports/p6_test/README.md) |
+| 6 | Test evaluation of the Stage 4–5 models | Done: [report](reports/p6_test/README.md) |
+| 7 | Final method and 16 experiments | Done: [method](sota/README.md), [report](reports/p7_experiments/README.md) |
 
 ## Results
 
@@ -176,7 +213,8 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/06_test.ipynb
 | [3 · Modelling table](reports/p3_modelling_table/README.md) | 190 k decision states, 2.09 M rows, 32 past-only features (46 after Stage 5); all leakage checks pass. One feature alone, the 28-day history (B0), already finds the net label in 55 % of train states (68 % in AM rush), which sets the bar for the models. |
 | [4 · Baselines](reports/p4_baselines/README.md) | On validation, B0 finds the label in 52.0 % of states. The best classic model, a random forest, reaches 54.0 % (+2.0 pp, 95 % CI +1.6 to +2.4 over 16 bootstrapped days); a decision tree adds 1.4 pp and kNN no significant gain. The gain is smallest in AM rush (+0.5 pp), where history is already strong. |
 | [5 · Models](reports/p5_models/README.md) | The label is noisy: even a perfect model would find it in only about 67 % of states. New history features (same weekday, recency, spread) add 0.7 pp; the best model, an XGBoost **ranker with a graded label, reaches 55.1 %** (+3.1 pp over B0, +1.2 pp over the forest). Zone clusters (B5) meet the pre-set criterion only on weekends (+0.2 pp) and barely beat random clusters. |
-| [6 · Test month](reports/p6_test/README.md) | **Final, June 2024 (93 k states, scored once):** the graded ranker finds the best zone in **56.1 %** of states, +2.8 pp over the 28-day history and +0.9 pp (95 % CI +0.5 to +1.2) over the random forest, the pre-set primary test. It ties B4 / B5 on accuracy but scores 4 × faster. Gains are largest at night, in the evening and on weekends (+3 to +4 pp) and smallest in the rush hours (+1.4 pp); zone clusters add nothing. |
+| [6 · Test month](reports/p6_test/README.md) | **June 2024 (93 k states, scored once):** the graded ranker finds the best zone in **56.1 %** of states, +2.8 pp over the 28-day history and +0.9 pp (95 % CI +0.5 to +1.2) over the random forest, the pre-set primary test. It ties B4 / B5 on accuracy but scores 4 × faster. Gains are largest at night, in the evening and on weekends (+3 to +4 pp) and smallest in the rush hours (+1.4 pp); zone clusters add nothing. |
+| [7 · Final method & experiments](reports/p7_experiments/README.md) | The flow-balance adapter reaches **59.2 %** in June and **59.8 %** in July, +2.9 pp over the ranker. The gain holds in all 66 zones and over nine weeks. Weak points: a late feed, and latency above target. |
 
 
 ## License

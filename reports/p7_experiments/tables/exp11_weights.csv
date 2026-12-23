@@ -1,0 +1,25 @@
+fitted_on,term,weight,low,high,share
+16–31 May,frozen ranker,0.83,0.78,0.882,45.924
+16–31 May,dest_hist_net,0.321,0.248,0.391,20.497
+16–31 May,inflow_surprise,-0.445,-0.569,-0.354,8.246
+16–31 May,req_surprise_30,-0.052,-0.1,-0.005,2.079
+16–31 May,req_surprise_60,0.011,-0.015,0.037,0.458
+16–31 May,drop_surprise_30,0.186,0.159,0.215,6.31
+16–31 May,near_req_surprise,0.021,-0.019,0.077,0.367
+16–31 May,head,0.68,0.562,0.778,16.119
+june,frozen ranker,0.889,0.842,0.937,46.935
+june,dest_hist_net,0.306,0.262,0.356,18.407
+june,inflow_surprise,-0.433,-0.514,-0.339,7.741
+june,req_surprise_30,-0.075,-0.108,-0.043,2.793
+june,req_surprise_60,-0.006,-0.029,0.014,0.237
+june,drop_surprise_30,0.211,0.191,0.235,6.815
+june,near_req_surprise,0.054,0.016,0.093,0.869
+june,head,0.695,0.588,0.822,16.203
+july,frozen ranker,0.858,0.818,0.9,44.931
+july,dest_hist_net,0.349,0.301,0.395,21.211
+july,inflow_surprise,-0.468,-0.559,-0.381,8.237
+july,req_surprise_30,-0.057,-0.097,-0.023,2.138
+july,req_surprise_60,-0.006,-0.036,0.022,0.237
+july,drop_surprise_30,0.199,0.17,0.227,6.524
+july,near_req_surprise,0.035,-0.007,0.082,0.577
+july,head,0.689,0.569,0.818,16.144

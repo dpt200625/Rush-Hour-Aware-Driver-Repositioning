@@ -1,0 +1,22 @@
+scope,method_minus,diff,low,high,p
+june,B0 · history,5.9855,5.2119,6.947,0.0001
+june,"Flow balance, 0 parameters",4.0974,3.4314,4.835,0.0001
+june,B3 · random forest,4.0473,3.4948,4.6643,0.0001
+june,B4 · XGBoost,3.2457,2.7484,3.7775,0.0001
+june,Ranker (frozen),3.155,2.6103,3.737,0.0001
+june,Method without the ranker,0.7631,0.5246,1.0519,0.0001
+june,"Ranker retrained, same inputs",0.2711,0.0096,0.546,0.065
+july,B0 · history,5.7351,5.1122,6.3996,0.0001
+july,"Flow balance, 0 parameters",3.7442,3.1364,4.4213,0.0001
+july,B3 · random forest,3.9085,3.5237,4.291,0.0001
+july,B4 · XGBoost,3.0881,2.7511,3.4007,0.0001
+july,Ranker (frozen),2.7472,2.4414,3.0549,0.0001
+july,Method without the ranker,0.7656,0.4814,1.0722,0.0002
+july,"Ranker retrained, same inputs",0.1581,-0.0475,0.3724,0.1647
+both,B0 · history,5.8583,5.333,6.4351,0.0001
+both,"Flow balance, 0 parameters",3.9179,3.4447,4.4512,0.0001
+both,B3 · random forest,3.9767,3.6317,4.3453,0.0001
+both,B4 · XGBoost,3.1656,2.8675,3.4809,0.0001
+both,Ranker (frozen),2.9478,2.6204,3.2815,0.0001
+both,Method without the ranker,0.7644,0.5753,0.9622,0.0001
+both,"Ranker retrained, same inputs",0.2137,0.0525,0.3854,0.0192

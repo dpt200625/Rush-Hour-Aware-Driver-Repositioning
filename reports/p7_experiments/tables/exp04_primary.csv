@@ -1,0 +1,2 @@
+exp,effect,value,low,high,p,supported
+exp04,"training time, adapter / retrained ranker",0.22059,0.21822,0.22337,0.00794,True

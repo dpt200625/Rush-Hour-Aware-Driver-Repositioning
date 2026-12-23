@@ -1,0 +1,17 @@
+exp,effect,value,low,high,p,p_holm,verdict
+exp01,"method − ranker, pp",2.9478,2.6204,3.2816,0.0001,0.0015,supported
+exp02,"without trips under way − full, pp",-2.7535,-3.1033,-2.4168,0.0001,0.0015,supported
+exp03,"gain in rush hours, pp",1.7138,1.1006,2.3305,0.0001,0.0015,supported
+exp04,"training time, adapter / retrained ranker",0.2206,0.2182,0.2234,0.0079,0.032,supported
+exp05,"share of requests over 100 ms, %",100.0,98.1725,100.0,1.0,1.0,not supported
+exp06,"gain with 20 % of live trips lost, pp",2.1004,1.7714,2.426,0.0001,0.0015,supported
+exp07,"gain with a feed 15 minutes late, pp",-0.4753,-0.7911,-0.185,0.0064,0.032,not supported
+exp08,"gain with Uber trips only, pp",2.9514,2.5509,3.3284,0.0001,0.0015,supported
+exp09,"light method on 7 days − ranker on 61 days, pp",1.1974,0.6904,1.6574,0.0002,0.0016,supported
+exp10,log-log slope of scoring time,0.4902,0.4508,0.5367,0.001,0.007,supported
+exp11,"weight of the inflow surprise, weakest month",-0.4332,-0.5141,-0.3389,0.001,0.007,supported
+exp12,"slope of actual on predicted arrivals, worst window (20–50 min)",1.073,1.0246,1.1182,0.1339,0.2677,not supported
+exp13,"light method − ranker, pp",2.1834,1.8309,2.5594,0.0001,0.0015,supported
+exp14,"400 − 150 trees, pp",0.0021,-0.0867,0.0847,0.0,0.0,supported
+exp15,"calibration error, pp",1.2914,0.8376,1.9948,0.026,0.0779,not supported
+exp16,"gain in the last 14 days, pp",2.8966,2.484,3.335,0.0001,0.0015,supported
