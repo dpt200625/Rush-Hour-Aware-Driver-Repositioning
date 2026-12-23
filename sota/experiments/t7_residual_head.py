@@ -1,11 +1,11 @@
 """T7: a small tree head for the net surprise (zone x time grid), used as one more adapter term; and the perfect-ETA bound."""
 import numpy as np, pandas as pd, xgboost as xgb
-from adapter import K, TERMS, design, fit
-from flow import DAY, same_type_mean
-from inflight import MAX_AGE
 from rushhour import load_config
+from rushhour.adapter import K, TERMS, design, fit
 from rushhour.aggregate import events_file
 from rushhour.data import connect, register_clean_trips
+from rushhour.flow import DAY, same_type_mean
+from rushhour.inflight import MAX_AGE
 from rushhour.labels import EventIndex
 cfg = load_config(); P = cfg.data_dir("processed"); f = np.load(P / "inflight.npz"); times = pd.DatetimeIndex(f["times"]); zones = f["zones"]; keep = times < "2024-06-01"; times = times[keep]; cum = f["cum"][keep].astype("float64")
 work = np.array([cfg.is_workday(t.date()) for t in times]); ix = EventIndex(pd.read_parquet(events_file(cfg)), zones.tolist(), times[0], times[-1] + pd.Timedelta(minutes=30)); at = ix.offset(times)

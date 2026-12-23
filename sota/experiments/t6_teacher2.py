@@ -1,6 +1,6 @@
 """T6: retrained ranker that also sees within-state gaps of the flow balance (upper reference for the frozen route)."""
 import xgboost as xgb, pandas as pd
-from flow import FLOW
+from rushhour.flow import FLOW
 from prep import RANK, hit, load
 from rushhour import load_config
 cfg = load_config(); P = cfg.data_dir("processed"); v, base = load(cfg)

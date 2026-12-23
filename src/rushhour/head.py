@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import xgboost as xgb
 
-from flow import TAUS, City, head_inputs
+from rushhour.flow import TAUS, City, head_inputs
 
 PARAMS = {"objective": "reg:squarederror", "tree_method": "hist", "eta": 0.08, "max_depth": 5, "min_child_weight": 200,
           "subsample": 0.7, "colsample_bytree": 0.6, "nthread": 4, "seed": 42}

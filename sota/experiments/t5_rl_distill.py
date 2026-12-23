@@ -1,7 +1,7 @@
 """T5: bandit (RL) feedback against full feedback from the same start; and distilling the teacher into small students."""
 import time, numpy as np, pandas as pd, xgboost as xgb
-from adapter import K, TERMS, design, fit, run_online, _softmax
-from flow import FLOW
+from rushhour.adapter import K, TERMS, design, fit, run_online, _softmax
+from rushhour.flow import FLOW
 from prep import RANK, hit, load
 from rushhour import load_config
 cfg = load_config(); P = cfg.data_dir("processed")

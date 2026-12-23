@@ -17,8 +17,8 @@ import xgboost as xgb
 
 from common import END, FLOW, FULL, JULY, KEY, NEW, START, City, cached, cfg, city, design, fit, flow_features, head, head_net, hits, labels, rows
 
-from adapter import run_online  # noqa: E402
-from inflight import expected_dropoffs, fit_durations, open_trips  # noqa: E402
+from rushhour.adapter import run_online  # noqa: E402
+from rushhour.inflight import expected_dropoffs, fit_durations, open_trips  # noqa: E402
 from july import matrix, model_rows, study_zones  # noqa: E402
 from rushhour.aggregate import write_zone_events  # noqa: E402
 from rushhour.clusters import CLUSTER_COLUMNS  # noqa: E402

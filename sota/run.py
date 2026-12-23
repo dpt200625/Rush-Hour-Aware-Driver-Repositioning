@@ -7,15 +7,14 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from adapter import K, TERMS, design, fit, run_online
-from flow import FLOW, City, flow_features
-from head import fit_head, head_net
 from rushhour import load_config
+from rushhour.adapter import FULL, K, TERMS, design, fit, run_online
 from rushhour.config import PROJECT_ROOT
 from rushhour.evaluate import day_bootstrap, state_metrics
+from rushhour.flow import FLOW, City, flow_features
+from rushhour.head import fit_head, head_net
 
 FORGET = 0.98
-FULL = TERMS + ["head"]
 NO_TRIPS = [c for c in TERMS if c != "inflow_surprise"]
 RANKER = "Ranker · graded label"
 BASELINES = ["B3 · random forest", "B4 · XGBoost"]

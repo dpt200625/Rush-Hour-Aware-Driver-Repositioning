@@ -15,8 +15,8 @@ import xgboost as xgb
 from common import END, FLOW, FULL, HEAD_END, JULY, K, START, boot, cached, cfg, ci, compare, days, design, fit, fit_head, flow_features, head_net, hits, labels, primary, save
 from live import ZONES
 
-from flow import City
-from inflight import expected_dropoffs, fit_durations, open_trips
+from rushhour.flow import City
+from rushhour.inflight import expected_dropoffs, fit_durations, open_trips
 from july import matrix
 from rushhour.aggregate import approach_file, write_zone_events
 from rushhour.data import clean_trip_file

@@ -65,10 +65,10 @@ It becomes the right tool once many drivers follow the advice or income is summe
 
 | Part | File | Size |
 |---|---|---|
-| Survival model: log-duration = zone-pair median + hour shift + empirical residual | [inflight.py](inflight.py) | medians |
-| Surprises, divided by the state's Poisson noise √volume | [flow.py](flow.py) | none |
-| Tree head for a zone's net surprise | [head.py](head.py) | 150 trees, depth 5, eta 0.08, child weight 200 |
-| Conditional logit; online Newton step with delayed labels, forgetting 0.98 | [adapter.py](adapter.py) | 8 weights |
+| Survival model: log-duration = zone-pair median + hour shift + empirical residual | [inflight.py](../src/rushhour/inflight.py) | medians |
+| Surprises, divided by the state's Poisson noise √volume | [flow.py](../src/rushhour/flow.py) | none |
+| Tree head for a zone's net surprise | [head.py](../src/rushhour/head.py) | 150 trees, depth 5, eta 0.08, child weight 200 |
+| Conditional logit; online Newton step with delayed labels, forgetting 0.98 | [adapter.py](../src/rushhour/adapter.py) | 8 weights |
 
 - **Faithful to the baselines:** θ = (1, 0, …, 0) is exactly the frozen ranker. The loss is convex, so calibration has one optimum.
 - **Interpretable:** each weight says how much one noise unit of a term counts. On June: ranker 0.83, history 0.32, inflow −0.44 (more drivers coming lowers a zone), head 0.68.

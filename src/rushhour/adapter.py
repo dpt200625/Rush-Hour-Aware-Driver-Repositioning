@@ -13,6 +13,7 @@ import pandas as pd
 K = 8
 TERMS = ["dest_hist_net", "inflow_surprise", "req_surprise_30", "req_surprise_60", "drop_surprise_30", "near_req_surprise"]
 NAMES = ["frozen score", *TERMS]
+FULL = [*TERMS, "head"]    # the final method
 
 
 def design(rows: pd.DataFrame, score, terms: list[str] = TERMS) -> np.ndarray:

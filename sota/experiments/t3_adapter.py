@@ -1,8 +1,8 @@
 """T3: adapters on frozen models. Calibrated on the 7-day holdout, scored on validation."""
 import time, numpy as np, pandas as pd
-from adapter import NAMES, TERMS, design, fit, run_online
-from flow import FLOW
 from rushhour import load_config
+from rushhour.adapter import NAMES, TERMS, design, fit, run_online
+from rushhour.flow import FLOW
 cfg = load_config(); P = cfg.data_dir("processed")
 v = pd.read_parquet(P / "modelling_table.parquet", columns=["split", "state_id", "t", "segment", "dest", "rank", "tau_min", "net", "dest_hist_req", "dest_hist_net"], filters=[("rank", "<=", 7), ("t", ">=", pd.Timestamp("2024-05-09"))])
 for f in ["flow_dev", "dev_base", "dev_teacher"]: v = v.merge(pd.read_parquet(P / f"{f}.parquet"), on=["state_id", "dest"], validate="1:1")

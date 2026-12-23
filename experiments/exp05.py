@@ -16,8 +16,7 @@ from sklearn.ensemble import RandomForestClassifier
 from common import B3, B4, FLOW, FULL, JULY, K, NEW, RANKER, SEED, cached, cfg, city, design, flow_features, head, head_net, primary, rows, save, score, weights
 from live import ZONES, durations
 
-import flow
-from inflight import expected_dropoffs, open_trips
+from rushhour.inflight import expected_dropoffs, open_trips
 from july import CLUSTER_COLUMNS, matrix, model_rows
 from rushhour.aggregate import approach_file, events_file
 from rushhour.clusters import cluster_features, fit_clusters, zone_profiles
@@ -76,13 +75,10 @@ def answer(states: pd.DataFrame) -> tuple[dict, pd.DataFrame]:
     t5 = clock()
     _, cum = expected_dropoffs(con, duration, ZONES, t, t + pd.Timedelta(minutes=30), "open_now")
     t6 = clock()
-    at = settled.times.get_loc(t) - 48 * np.arange(28, -1, -1)    # this clock time on the last 28 days and today
-    past = np.concatenate([settled.cum[at[:-1]], cum])
-    now = replace(settled, times=settled.times[at], workday=settled.workday[at], cum=past)
-    flow.DAY = 1    # `now` holds one decision time per day
+    now = settled.at(t)
+    now = replace(now, cum=np.concatenate([now.cum[:-1], cum]))
     x[FLOW] = flow_features(x, now)
     x["head"] = head_net(booster, now, x)
-    flow.DAY = 48
     x["score"] = (design(x, x["frozen"], FULL) @ theta).ravel()
     t7 = clock()
     features = t2 - t1

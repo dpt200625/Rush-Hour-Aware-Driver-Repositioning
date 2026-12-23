@@ -6,7 +6,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 import pandas as pd
@@ -15,20 +15,21 @@ from rushhour.aggregate import events_file
 from rushhour.labels import EventIndex
 
 DAY, WINDOW = 48, 30                  # decision times per day, label window in minutes
+HISTORY = 28                          # days that define the usual level
 TAUS = np.array([0, 5, 10, 15, 20])   # arrival delays the head is trained on
 SURPRISES = ["inflow_surprise", "req_surprise_30", "req_surprise_60", "drop_surprise_30"]
 FLOW = ["inflow", *SURPRISES, "near_req_surprise", "city_req_surprise", "city_inflow_surprise", "flow_net"]
 
 
-def same_type_mean(x: np.ndarray, workday: np.ndarray, days: int = 28) -> np.ndarray:
+def same_type_mean(x: np.ndarray, workday: np.ndarray, days: int = HISTORY, per_day: int = DAY) -> np.ndarray:
     """Mean of x[t - k days] over the past `days` days of the same type; NaN in the first `days` days."""
     total, n = np.zeros_like(x, dtype="float64"), np.zeros(len(x))
     for k in range(1, days + 1):
-        same = workday[k * DAY:] == workday[:-k * DAY]
-        total[k * DAY:] += x[:-k * DAY] * same.reshape(-1, *[1] * (x.ndim - 1))
-        n[k * DAY:] += same
+        same = workday[k * per_day:] == workday[:-k * per_day]
+        total[k * per_day:] += x[:-k * per_day] * same.reshape(-1, *[1] * (x.ndim - 1))
+        n[k * per_day:] += same
     out = total / np.maximum(n, 1).reshape(-1, *[1] * (x.ndim - 1))
-    out[: days * DAY] = np.nan
+    out[: days * per_day] = np.nan
     return out
 
 
@@ -42,6 +43,7 @@ class City:
     index: EventIndex
     near: np.ndarray        # zone x zone weights: the mean of the 5 nearest zones
     live: City | None = None    # the feed seen at decision time, when it differs from the settled records
+    per_day: int = DAY          # decision times per day held in `times`
 
     @classmethod
     def load(cls, cfg, end="2024-07-01", events: pd.DataFrame | None = None, cum: np.ndarray | None = None) -> City:
@@ -58,6 +60,16 @@ class City:
                    (f["cum"] if cum is None else cum)[: len(times)].astype("float64"),
                    EventIndex(events, zones.tolist(), times[0], times[-1] + pd.Timedelta(minutes=30)), near)
 
+    def at(self, t: pd.Timestamp) -> City:
+        """Only t and the same clock time on the days before it: all that the inputs at t need."""
+        i = self.times.get_loc(t) - self.per_day * np.arange(HISTORY, -1, -1)
+        if i[0] < 0:
+            raise ValueError(f"{t} has fewer than {HISTORY} days of history")
+        return replace(self, times=self.times[i], workday=self.workday[i], cum=self.cum[i], per_day=1)
+
+    def usual(self, x: np.ndarray) -> np.ndarray:
+        return same_type_mean(x, self.workday, per_day=self.per_day)
+
     def count(self, kind: str, start: int, stop: int) -> np.ndarray:
         """Events in [t + start, t + stop), time x zone; cut off at the ends of the data."""
         c, at = self.index.cum[kind], self.index.offset(self.times)
@@ -66,10 +78,10 @@ class City:
 
     def surprise(self, kind: str, start: int, stop: int) -> np.ndarray:
         """Events now, as the feed shows them, minus the usual number from the settled records."""
-        return (self.live or self).count(kind, start, stop) - same_type_mean(self.count(kind, start, stop), self.workday)
+        return (self.live or self).count(kind, start, stop) - self.usual(self.count(kind, start, stop))
 
     def inflow_surprise(self) -> np.ndarray:
-        return (self.live or self).cum - same_type_mean(self.cum, self.workday)
+        return (self.live or self).cum - self.usual(self.cum)
 
 
 def flow_features(rows: pd.DataFrame, city: City) -> pd.DataFrame:
@@ -114,7 +126,7 @@ def head_inputs(city: City) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     inputs, target, scale = [], [], []
     for tau in TAUS:
         r, d = city.count("requests", tau, tau + WINDOW), city.count("dropoffs", tau, tau + WINDOW)
-        usual_r, usual_d = same_type_mean(r, city.workday), same_type_mean(d, city.workday)
+        usual_r, usual_d = city.usual(r), city.usual(d)
         inflow = cum_surprise[:, :, (tau + WINDOW) // 5] - cum_surprise[:, :, tau // 5]
         s = np.sqrt(usual_r + usual_d + 1)
         columns = [*(x / s for x in req.values()), *(x / s for x in drop.values()), inflow / s,
