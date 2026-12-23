@@ -1,0 +1,26 @@
+model,repeat,seconds,peak_mb,nodes,kb
+B3 · random forest,0,193.0,509.546,1310412,104900.725
+B3 · random forest,1,123.355,485.655,1310412,104900.725
+B3 · random forest,2,168.505,493.629,1310412,104900.725
+B3 · random forest,3,220.045,484.749,1310412,104900.725
+B3 · random forest,4,202.002,490.222,1310412,104900.725
+B4 · XGBoost,0,87.188,1021.161,52320,2198.465
+B4 · XGBoost,1,69.37,1018.86,52320,2198.465
+B4 · XGBoost,2,69.657,1017.721,52320,2198.465
+B4 · XGBoost,3,67.836,1021.272,52320,2198.465
+B4 · XGBoost,4,68.407,1018.188,52320,2198.465
+Ranker · graded label,0,38.519,1116.336,22526,907.572
+Ranker · graded label,1,41.233,1110.733,22526,907.572
+Ranker · graded label,2,39.484,1110.401,22526,907.572
+Ranker · graded label,3,39.703,1109.991,22526,907.572
+Ranker · graded label,4,39.952,1110.065,22526,907.572
+"Ranker retrained, same inputs",0,41.671,1216.991,23414,932.51
+"Ranker retrained, same inputs",1,40.702,1217.634,23414,932.51
+"Ranker retrained, same inputs",2,41.763,1217.384,23414,932.51
+"Ranker retrained, same inputs",3,41.432,1212.416,23414,932.51
+"Ranker retrained, same inputs",4,41.75,1213.088,23414,932.51
+Adapter (head + weights),0,9.175,512.152,8380,384.497
+Adapter (head + weights),1,9.175,368.005,8380,384.497
+Adapter (head + weights),2,9.26,391.975,8380,384.497
+Adapter (head + weights),3,9.045,481.882,8380,384.497
+Adapter (head + weights),4,9.078,368.005,8380,384.497

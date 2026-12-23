@@ -1,0 +1,7 @@
+reason,share_of_changes,method_right,ranker_right,net_gain,low,high
+all changes,100.0,40.983,25.923,5.232,4.564,5.893
+head,69.263,41.819,25.284,6.061,5.097,7.155
+inflow_surprise,17.864,38.015,26.696,3.263,1.658,4.846
+drop_surprise_30,9.98,41.09,26.561,3.917,2.304,5.559
+dest_hist_net,2.758,38.398,34.908,1.877,-1.407,5.497
+req_surprise_30,0.136,50.0,20.833,6.625,-1.956,14.965

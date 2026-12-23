@@ -1,0 +1,19 @@
+request,model,p50,p50_low,p50_high,p95,p95_low,p95_high
+one driver,B0 · history,73.7,62.4,80.0,148.1,139.0,200.9
+one driver,B3 · random forest,187.6,170.3,213.1,387.6,331.0,418.7
+one driver,B4 · XGBoost,201.5,182.0,217.8,388.3,322.8,407.6
+one driver,Ranker · graded label,215.6,198.4,234.3,380.0,354.5,409.8
+one driver,Method,294.6,277.6,306.8,456.3,433.5,483.9
+one driver,part: ranker features,165.0,149.2,186.3,332.9,296.7,356.1
+one driver,part: ranker,41.9,37.6,45.1,80.2,76.5,82.6
+one driver,part: trips under way,37.1,35.8,38.6,59.6,55.5,65.3
+one driver,"part: surprises, head, weights",37.0,36.5,37.7,46.6,44.3,49.7
+whole city,B0 · history,81.4,74.7,94.6,251.7,194.9,296.5
+whole city,B3 · random forest,275.9,245.2,307.5,536.2,462.6,588.2
+whole city,B4 · XGBoost,246.8,216.9,263.3,479.2,425.0,537.4
+whole city,Ranker · graded label,257.6,235.9,276.9,473.3,413.9,508.0
+whole city,Method,333.2,320.2,358.7,547.6,488.2,614.3
+whole city,part: ranker features,202.2,175.4,228.6,419.7,346.7,445.0
+whole city,part: ranker,48.9,42.4,56.8,82.7,79.1,90.8
+whole city,part: trips under way,37.3,34.1,41.6,60.2,53.1,65.8
+whole city,"part: surprises, head, weights",39.1,38.1,39.9,50.0,45.4,66.6

@@ -1,0 +1,2 @@
+exp,effect,value,low,high,p,supported
+exp10,log-log slope of scoring time,0.49015,0.4508,0.53667,0.001,True

@@ -1,0 +1,17 @@
+month,model,hit,low,high,ndcg,regret
+june,B0 · history,53.224,51.024,55.122,0.857,8.867
+june,"Flow balance, 0 parameters",55.112,53.241,56.861,0.875,8.069
+june,B3 · random forest,55.162,53.326,56.785,0.863,8.021
+june,B4 · XGBoost,55.964,54.138,57.548,0.867,7.747
+june,Ranker (frozen),56.054,54.205,57.716,0.871,7.594
+june,Method without the ranker,58.446,56.897,59.791,0.891,6.607
+june,"Ranker retrained, same inputs",58.938,57.483,60.232,0.892,6.443
+june,Method,59.209,57.767,60.503,0.893,6.374
+july,B0 · history,54.016,51.948,55.974,0.854,8.192
+july,"Flow balance, 0 parameters",56.007,53.986,57.97,0.871,7.478
+july,B3 · random forest,55.843,54.09,57.497,0.858,7.455
+july,B4 · XGBoost,56.663,55.036,58.256,0.863,7.085
+july,Ranker (frozen),57.004,55.455,58.548,0.867,6.912
+july,Method without the ranker,58.985,57.347,60.635,0.886,6.208
+july,"Ranker retrained, same inputs",59.593,58.113,61.046,0.887,6.0
+july,Method,59.751,58.194,61.256,0.887,5.957

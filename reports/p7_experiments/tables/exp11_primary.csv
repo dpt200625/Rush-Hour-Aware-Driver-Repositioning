@@ -1,0 +1,2 @@
+exp,effect,value,low,high,p,supported
+exp11,"weight of the inflow surprise, weakest month",-0.43317,-0.51413,-0.33891,0.001,True

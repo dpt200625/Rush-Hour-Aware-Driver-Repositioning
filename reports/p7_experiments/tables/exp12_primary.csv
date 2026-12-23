@@ -1,0 +1,2 @@
+exp,effect,value,low,high,p,supported
+exp12,"slope of actual on predicted arrivals, worst window (20–50 min)",1.07304,1.02464,1.11823,0.13387,False
