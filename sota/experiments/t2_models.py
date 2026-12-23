@@ -1,5 +1,5 @@
 """T2: frozen ranker (38 fit days), the same ranker retrained with flow features, and trees added on top of the frozen one."""
-import sys, time, numpy as np, pandas as pd, xgboost as xgb
+import sys, time, pandas as pd, xgboost as xgb
 from rushhour.flow import FLOW
 from prep import RANK, hit, load
 from rushhour import load_config

@@ -138,7 +138,6 @@ cd Rush-Hour-Aware-Driver-Repositioning
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-pip install -e .
 ```
 
 Point the project to a data directory with about 5 GB of free space:
@@ -197,7 +196,7 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/06_test.ipynb
 **Train the final method** (~2 min, after stages 1–6, `sota/build_inflight.py` and `sota/july.py data`):
 
 ```bash
-python -m rushhour.train         # writes models/flow_balance.joblib and prints July Hit@1: 59.75 %
+python -m rushhour.train         # writes <data_root>/models/flow_balance.joblib and prints July Hit@1: 59.75 %
 ```
 
 **Run the demo and the API** on the July 2024 replay; both use the same prediction code:
@@ -207,6 +206,8 @@ streamlit run demo/app.py        # map: pick a moment, click the driver's zone, 
 uvicorn rushhour.api:app         # docs at http://localhost:8000/docs
 curl "http://localhost:8000/recommend?zone=239&time=2024-07-10T17:30&k=3"
 ```
+
+Neither needs the trip data: the model and the July counts (19 MB) are downloaded on first use. `docker compose up` starts both in containers limited to 690 MB of memory.
 
 | Stage | Description | Status |
 |---|---|---|

@@ -11,7 +11,7 @@ from dataclasses import dataclass, replace
 import numpy as np
 import pandas as pd
 
-from rushhour.aggregate import events_file
+from rushhour.aggregate import read_events
 from rushhour.labels import EventIndex
 
 DAY, WINDOW = 48, 30                  # decision times per day, label window in minutes
@@ -51,7 +51,7 @@ class City:
         times = pd.DatetimeIndex(f["times"])
         times = times[times < end]
         zones = f["zones"]
-        events = pd.read_parquet(events_file(cfg)) if events is None else events
+        events = read_events(cfg) if events is None else events
         tt = pd.read_parquet(cfg.data_dir("processed") / "candidate_travel_time.parquet")
         tt = tt[tt["rank"].between(1, 5)].drop_duplicates(["origin", "rank"])
         near = np.zeros((len(zones), len(zones)))

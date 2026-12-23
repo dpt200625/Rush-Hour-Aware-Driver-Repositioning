@@ -1,0 +1,21 @@
+# The trip data is too large for CI, so tests that need it are skipped there; run `pytest` locally for all of them.
+name: CI
+on: push
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: "**/requirements.txt"
+      - run: pip install -r requirements.txt
+      - run: ruff check .
+      - run: pytest
+      - run: pytest sota/test_sota.py
+      - run: pytest experiments/test_common.py

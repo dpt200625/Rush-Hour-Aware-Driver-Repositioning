@@ -19,7 +19,7 @@ from rushhour.evaluate import state_metrics
 from rushhour.features import V2_COLUMNS, candidate_view, feature_columns, modelling_table_file
 from rushhour.flow import City
 from rushhour.head import fit_head
-from rushhour.model import MODEL_FILE, TIE_BREAK, Model, Ranker, adapter_inputs, matrix
+from rushhour.model import TIE_BREAK, Model, Ranker, adapter_inputs, matrix, model_file
 
 RANKER = {"objective": "rank:ndcg", "eval_metric": "ndcg@3", "tree_method": "hist", "eta": 0.1, "max_depth": 6,
           "min_child_weight": 50, "subsample": 0.8, "colsample_bytree": 0.8, "nthread": 6, "seed": 42}    # Stage 5
@@ -77,9 +77,10 @@ def main() -> None:
     model = train(cfg)
     for name, hit in evaluate(model, july_config(cfg)).items():
         print(f"July Hit@1, {name}: {hit:.2f} %")
-    MODEL_FILE.parent.mkdir(exist_ok=True)
-    joblib.dump(model, MODEL_FILE)
-    print(f"saved {MODEL_FILE.relative_to(MODEL_FILE.parents[1])} ({MODEL_FILE.stat().st_size / 1e6:.1f} MB)")
+    path = model_file(cfg)
+    path.parent.mkdir(exist_ok=True)
+    joblib.dump(model, path)
+    print(f"saved {path} ({path.stat().st_size / 1e6:.1f} MB)")
 
 
 if __name__ == "__main__":

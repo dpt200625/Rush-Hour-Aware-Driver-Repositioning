@@ -1,5 +1,5 @@
 """T6: retrained ranker that also sees within-state gaps of the flow balance (upper reference for the frozen route)."""
-import xgboost as xgb, pandas as pd
+import xgboost as xgb
 from rushhour.flow import FLOW
 from prep import RANK, hit, load
 from rushhour import load_config

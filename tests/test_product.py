@@ -4,12 +4,11 @@ import pytest
 from fastapi.testclient import TestClient
 from streamlit.testing.v1 import AppTest
 
-from rushhour.aggregate import events_file
 from rushhour.api import app
+from rushhour.bundle import bundle_files
 from rushhour.config import PROJECT_ROOT, july_config, load_config
-from rushhour.model import MODEL_FILE
 
-pytestmark = pytest.mark.skipif(not (MODEL_FILE.exists() and events_file(july_config(load_config())).exists()), reason="July data or the trained model is missing")
+pytestmark = pytest.mark.skipif(not all(file.exists() for file in bundle_files(july_config(load_config()))), reason="July data or the trained model is missing")
 
 
 @pytest.fixture(scope="module")

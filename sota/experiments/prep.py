@@ -1,8 +1,6 @@
 """Shared development data: candidate rows with the 46 base features and the flow features, in label order."""
 import numpy as np, pandas as pd
-from rushhour import load_config
 from rushhour.features import candidate_view, feature_columns
-from rushhour.flow import FLOW
 
 def load(cfg):
     P = cfg.data_dir("processed")

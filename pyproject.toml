@@ -15,3 +15,10 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 200
+extend-exclude = ["*.ipynb"]    # kept exactly as they were run
+
+[tool.ruff.lint]
+select = ["E9", "F"]    # real errors only: syntax, undefined names, unused imports and variables

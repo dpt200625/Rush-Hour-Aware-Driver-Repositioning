@@ -12,7 +12,7 @@ import numpy as np
 import pandas as pd
 import xgboost as xgb
 
-from common import END, FLOW, FULL, HEAD_END, JULY, K, START, boot, cached, cfg, ci, compare, days, design, fit, fit_head, flow_features, head_net, hits, labels, primary, save
+from common import END, FLOW, FULL, HEAD_END, JULY, K, boot, cached, cfg, ci, compare, days, design, fit, fit_head, flow_features, head_net, hits, labels, primary, save
 from live import ZONES
 
 from rushhour.flow import City

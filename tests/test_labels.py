@@ -18,6 +18,12 @@ def test_event_index_window_counts():
     assert index.count("dropoffs", [2], np.array([5]), 1).tolist() == [4]
 
 
+def test_event_index_accepts_the_events_in_parts():
+    ev, end = events([(1, 0, 2, 1), (3, 1, 9, 9), (1, 5, 3, 0), (2, 5, 1, 4), (2, 500, 7, 7)]), START + pd.Timedelta(hours=2)
+    whole, parts = EventIndex(ev, [1, 2], START, end), EventIndex((ev.iloc[i:i + 2] for i in (0, 2, 4)), [1, 2], START, end)
+    assert all((whole.cum[kind] == parts.cum[kind]).all() for kind in whole.cum)
+
+
 def test_decision_states_need_a_dropoff_in_the_previous_bin():
     ev = events([(1, 10, 0, 1), (2, 70, 0, 2)])
     index = EventIndex(ev, [1, 2], START, START + pd.Timedelta(hours=3))

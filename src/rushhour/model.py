@@ -1,12 +1,13 @@
 """The final method as one object, and the only way to score with it: training, API and demo all use this file.
 
-    model = joblib.load(MODEL_FILE)
+    model = joblib.load(model_file(cfg))
     rank_zones(model, city, approach, travel_time, cfg, t)
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -14,13 +15,16 @@ import xgboost as xgb
 
 from rushhour.adapter import FULL, design
 from rushhour.clusters import cluster_features
-from rushhour.config import PROJECT_ROOT, Config
+from rushhour.config import Config
 from rushhour.features import build_rows, candidate_view
 from rushhour.flow import City, flow_features
 from rushhour.head import head_net
 
-MODEL_FILE = PROJECT_ROOT / "models" / "flow_balance.joblib"
 TIE_BREAK = ["tau_min", "dest"]    # equal scores or counts: the shorter trip, then the lower zone id
+
+
+def model_file(cfg: Config) -> Path:
+    return cfg.data_root / "models" / "flow_balance.joblib"
 
 
 def matrix(rows: pd.DataFrame, columns: list[str], label: str | None = None, groups: bool = False) -> xgb.DMatrix:

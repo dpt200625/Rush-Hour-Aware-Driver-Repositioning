@@ -7,7 +7,7 @@ Method:     July; probability of the chosen zone against how often it is best, i
 import numpy as np
 import pandas as pd
 
-from common import FULL, K, SEED, _softmax, boot, ci, days, design, hits, primary, rows, save, weights
+from common import FULL, SEED, _softmax, boot, ci, days, design, hits, primary, rows, save, weights
 
 calib, july = rows("calib"), rows("july")
 day = days(july)

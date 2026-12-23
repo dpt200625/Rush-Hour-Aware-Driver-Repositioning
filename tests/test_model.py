@@ -6,11 +6,12 @@ import pytest
 
 from rushhour.adapter import K
 from rushhour.aggregate import approach_file, events_file
+from rushhour.bundle import bundle_files
 from rushhour.config import july_config, load_config
 from rushhour.features import modelling_table_file
 from rushhour.flow import DAY, City, flow_features, head_inputs
 from rushhour.labels import EventIndex
-from rushhour.model import MODEL_FILE, TIE_BREAK, rank_zones
+from rushhour.model import TIE_BREAK, model_file, rank_zones
 from rushhour.train import read_rows
 
 JULY = july_config(load_config())
@@ -44,9 +45,9 @@ def test_a_time_without_enough_history_is_refused():
 
 @pytest.fixture(scope="module")
 def july():
-    if not (MODEL_FILE.exists() and events_file(JULY).exists()):
+    if not all(file.exists() for file in [*bundle_files(JULY), modelling_table_file(JULY)]):
         pytest.skip("July data or the trained model is missing")
-    return {"model": joblib.load(MODEL_FILE), "events": pd.read_parquet(events_file(JULY)), "approach": pd.read_parquet(approach_file(JULY)),
+    return {"model": joblib.load(model_file(JULY)), "events": pd.read_parquet(events_file(JULY)), "approach": pd.read_parquet(approach_file(JULY)),
             "travel_time": pd.read_parquet(JULY.data_dir("processed") / "candidate_travel_time.parquet")}
 
 

@@ -1,0 +1,14 @@
+# What the demo and the API need at run time; Streamlit Community Cloud installs exactly this file.
+numpy==2.5.4
+pandas==3.1.0
+pyarrow==26.0.0
+duckdb==2.0.0
+scikit-learn==1.9.1
+xgboost-cpu==3.4.1
+PyYAML==6.0.3
+pyshp==3.1.6
+shapely==2.2.0
+streamlit==1.69.0
+fastapi==0.168.4
+uvicorn==0.58.0
+-e .

@@ -9,7 +9,7 @@ shorter trip, then the lower zone id.
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from datetime import date
 
 import numpy as np
@@ -21,23 +21,22 @@ MINUTE = pd.Timedelta(minutes=1)
 class EventIndex:
     """Cumulative per-minute counts on a dense grid, so every window sum is two lookups.
 
-    Covers [start, end); a window that reaches past `end` cannot be counted.
+    Covers [start, end); a window that reaches past `end` cannot be counted. `events` is one table or its parts.
     """
 
-    def __init__(self, events: pd.DataFrame, zones: list[int], start, end):
+    def __init__(self, events: pd.DataFrame | Iterable[pd.DataFrame], zones: list[int], start, end):
         self.start, self.end = pd.Timestamp(start), pd.Timestamp(end)
         self.zones = np.array(sorted(zones))
         self.pos = pd.Series(np.arange(len(self.zones)), index=self.zones)
         self.minutes = int((self.end - self.start) / MINUTE)
-        inside = events[(events["minute"] >= self.start) & (events["minute"] < self.end)]
-        inside = inside[inside["zone_id"].isin(self.zones)]
-        z = self.pos[inside["zone_id"]].to_numpy()
-        m = self.offset(inside["minute"])
-        self.cum = {}
-        for kind in ("requests", "dropoffs"):
-            grid = np.zeros((len(self.zones), self.minutes + 1), np.int32)
-            np.add.at(grid, (z, m + 1), inside[kind].to_numpy())
-            self.cum[kind] = grid.cumsum(axis=1, dtype=np.int32)
+        self.cum = {kind: np.zeros((len(self.zones), self.minutes + 1), np.int32) for kind in ("requests", "dropoffs")}
+        for part in [events] if isinstance(events, pd.DataFrame) else events:
+            part = part[(part["minute"] >= self.start) & (part["minute"] < self.end) & part["zone_id"].isin(self.zones)]
+            z, m = self.pos[part["zone_id"]].to_numpy(), self.offset(part["minute"])
+            for kind, grid in self.cum.items():
+                np.add.at(grid, (z, m + 1), part[kind].to_numpy())
+        for grid in self.cum.values():
+            grid.cumsum(axis=1, out=grid)
 
     def offset(self, times) -> np.ndarray:
         return ((pd.to_datetime(pd.Series(times)) - self.start) // MINUTE).to_numpy(dtype=np.int64)
