@@ -11,7 +11,7 @@ import pandas as pd
 from common import END, FULL, JULY, K, START, SEED, boot, ci, city, compare, days, design, primary, rows, save, weights
 from live import ZONES
 
-from inflight import MAX_AGE, open_trips
+from rushhour.inflight import MAX_AGE, open_trips
 
 # (a) physics: arrivals of trips under way
 july_city, con = city("july"), open_trips(JULY)

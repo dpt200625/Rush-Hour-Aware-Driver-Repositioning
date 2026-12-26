@@ -1,7 +1,5 @@
 """Shared development data: candidate rows with the 46 base features and the flow features, in label order."""
 import numpy as np, pandas as pd
-from flow import FLOW
-from rushhour import load_config
 from rushhour.features import candidate_view, feature_columns
 
 def load(cfg):

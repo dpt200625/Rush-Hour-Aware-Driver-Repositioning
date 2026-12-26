@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import os
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
@@ -135,3 +136,15 @@ def load_config(path: str | Path | None = None) -> Config:
     cfg = Config(data_root=data_root, settings=settings)
     _validate(cfg)
     return cfg
+
+
+def july_config(base: Config) -> Config:
+    """The same settings with June 2024 as warm-up and July as the test month, stored under <data_root>/july."""
+    s = copy.deepcopy(base.settings)
+    s["source"]["months"] = ["2024-06", "2024-07"]
+    s["paths"] |= {"interim": "july/interim", "processed": "july/processed"}
+    s["period"] = {"warmup": {"start": date(2024, 6, 1), "end": date(2024, 6, 30)},
+                   "test": {"start": date(2024, 7, 1), "end": date(2024, 7, 31)},
+                   "holidays": [date(2024, 6, 19), date(2024, 7, 4)]}
+    s["compute"]["duckdb_memory_limit"] = "2GB"
+    return Config(base.data_root, s)

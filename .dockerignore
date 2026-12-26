@@ -1,0 +1,7 @@
+*
+!src
+!configs
+!demo
+!.streamlit
+**/__pycache__
+**/*.egg-info

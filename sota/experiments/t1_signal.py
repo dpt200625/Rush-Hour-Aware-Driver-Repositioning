@@ -1,7 +1,7 @@
 """T1: do trips under way carry new information? No model beyond least squares; holdout and validation only."""
 import numpy as np, pandas as pd
-from flow import FLOW, SURPRISES, City, flow_features
 from rushhour import load_config
+from rushhour.flow import FLOW, SURPRISES, City, flow_features
 cfg = load_config(); P = cfg.data_dir("processed")
 r = pd.read_parquet(P / "modelling_table.parquet", columns=["split", "state_id", "t", "origin", "dest", "rank", "segment", "tau_min", "raw", "net", "dest_hist_req", "dest_hist_net"], filters=[("rank", "<=", 7)])
 r = r.sort_values(["state_id", "tau_min", "dest"], ignore_index=True)

@@ -9,7 +9,7 @@ from scipy.stats import norm
 
 from common import FULL, HEAD_END, cached, city, compare, days, fit_head, head_net, hits, primary, rows, save, score, weights
 
-import head as head_module  # noqa: E402, after common, which adds sota/ to the path
+from rushhour import head as head_module  # noqa: E402, after common, which adds sota/ to the path
 
 
 def long_head() -> xgb.Booster:

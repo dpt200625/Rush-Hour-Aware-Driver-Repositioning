@@ -1,9 +1,9 @@
 """T4: can a learned representation of the whole city's state add to the adapter? And an information ladder (oracles)."""
 import numpy as np, pandas as pd
-from adapter import K, TERMS, design, fit
-from flow import DAY, same_type_mean
 from rushhour import load_config
+from rushhour.adapter import K, TERMS, design, fit
 from rushhour.aggregate import events_file
+from rushhour.flow import DAY, same_type_mean
 from rushhour.labels import EventIndex
 cfg = load_config(); P = cfg.data_dir("processed")
 f = np.load(P / "inflight.npz"); times = pd.DatetimeIndex(f["times"]); zones = f["zones"]; cum = f["cum"].astype("float64")

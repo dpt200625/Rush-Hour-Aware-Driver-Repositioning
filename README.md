@@ -138,7 +138,6 @@ cd Rush-Hour-Aware-Driver-Repositioning
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-pip install -e .
 ```
 
 Point the project to a data directory with about 5 GB of free space:
@@ -194,6 +193,22 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/06_test.ipynb
 
 **Final method and Stage 7: build the final method, fetch July, run the experiments**: see [`sota/`](sota/README.md#run) and the [Stage 7 report](reports/p7_experiments/README.md#run).
 
+**Train the final method** (~2 min, after stages 1–6, `sota/build_inflight.py` and `sota/july.py data`):
+
+```bash
+python -m rushhour.train         # writes <data_root>/models/flow_balance.joblib and prints July Hit@1: 59.75 %
+```
+
+**Run the demo and the API** on the July 2024 replay; both use the same prediction code:
+
+```bash
+streamlit run demo/app.py        # map: pick a moment, click the driver's zone, compare with what happened
+uvicorn rushhour.api:app         # docs at http://localhost:8000/docs
+curl "http://localhost:8000/recommend?zone=239&time=2024-07-10T17:30&k=3"
+```
+
+Neither needs the trip data: the model and the July counts (19 MB) are downloaded on first use. `docker compose up` starts both in containers limited to 690 MB of memory.
+
 | Stage | Description | Status |
 |---|---|---|
 | 1 | Download, audit and clean raw data | Done: [report](reports/p1_data_audit/README.md) |
@@ -203,6 +218,7 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/06_test.ipynb
 | 5 | B4, B5, learning-to-rank, ablations, SHAP | Done: [report](reports/p5_models/README.md) |
 | 6 | Test evaluation of the Stage 4–5 models | Done: [report](reports/p6_test/README.md) |
 | 7 | Final method and 16 experiments | Done: [method](sota/README.md), [report](reports/p7_experiments/README.md) |
+| 8 | Product: training script, API, map demo, Docker, CI, deployment | In progress |
 
 ## Results
 

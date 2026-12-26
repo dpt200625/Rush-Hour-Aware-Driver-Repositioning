@@ -16,9 +16,9 @@ import xgboost as xgb
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "sota"))
 
-from adapter import K, _grad_hess, _softmax, design, fit  # noqa: E402,F401
-from flow import FLOW, City, flow_features  # noqa: E402
-from head import fit_head, head_net  # noqa: E402
+from rushhour.adapter import K, _grad_hess, _softmax, design, fit  # noqa: E402,F401
+from rushhour.flow import FLOW, City, flow_features  # noqa: E402
+from rushhour.head import fit_head, head_net  # noqa: E402
 from july import B3, B4, END, JULY, KEY, NEW, RANKER, START  # noqa: E402
 from run import FULL, P, candidates, cfg, labels  # noqa: E402,F401
 

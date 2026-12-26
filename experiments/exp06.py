@@ -8,7 +8,7 @@ Method:     July, 3 seeds per level. Loss: 5-40 % of live trips are missing from
 import numpy as np
 import pandas as pd
 
-from common import boot, cached, ci, compare, days, hits, primary, rows, save
+from common import boot, cached, ci, compare, days, primary, rows, save
 from live import CLEAN, ZONES, through_feed
 
 KEYS = "request_datetime, dropoff_datetime, pu_zone, do_zone, trip_miles"

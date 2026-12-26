@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from pathlib import Path
 
 import duckdb
+import pandas as pd
+import pyarrow.parquet as pq
 
 from rushhour.cleaning import drop_rules
 from rushhour.config import Config
@@ -13,6 +16,13 @@ from rushhour.data import register_raw_trips
 
 def events_file(cfg: Config) -> Path:
     return cfg.data_dir("processed") / "zone_events_1min.parquet"
+
+
+def read_events(cfg: Config) -> Iterator[pd.DataFrame]:
+    """The events in parts: the whole table at once needs 300 MB, too much for a small server."""
+    with pq.ParquetFile(events_file(cfg)) as file:
+        for part in file.iter_batches(200_000):
+            yield part.to_pandas()
 
 
 def approach_file(cfg: Config) -> Path:

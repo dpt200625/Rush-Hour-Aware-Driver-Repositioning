@@ -19,7 +19,7 @@ from scipy.stats import permutation_test
 
 from common import B3, B4, CACHE, FLOW, HEAD_END, RANKER, SEED, ci, city, fit_head, flow_features, primary, rows, save, weights
 
-import head as head_module
+from rushhour import head as head_module
 from july import CLUSTER_COLUMNS, RandomForestClassifier, matrix, model_rows
 
 REPEATS, THREADS = 5, 6

@@ -1,8 +1,8 @@
 """Write the expected drop-offs of trips under way; the duration model is fitted up to 8 May (before the holdout)."""
 import numpy as np
 
-from inflight import OFFSETS, expected_dropoffs, fit_durations, open_trips
 from rushhour import load_config
+from rushhour.inflight import OFFSETS, expected_dropoffs, fit_durations, open_trips
 from rushhour.zones import zone_table
 
 cfg = load_config()

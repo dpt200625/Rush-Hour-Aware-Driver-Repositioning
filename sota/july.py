@@ -8,26 +8,25 @@ python sota/july.py retrained  the reference ranker retrained with the flow feat
 
 from __future__ import annotations
 
-import copy
 import sys
-from datetime import date
 
 import numpy as np
 import pandas as pd
 import xgboost as xgb
 from sklearn.ensemble import RandomForestClassifier
 
-from flow import FLOW, City, flow_features
-from inflight import OFFSETS, expected_dropoffs, fit_durations, open_trips
 from rushhour import load_config
 from rushhour.aggregate import approach_file, events_file, write_zone_approach, write_zone_events
 from rushhour.cleaning import drop_rules, waterfall, write_clean_trips
 from rushhour.clusters import CLUSTER_COLUMNS, cluster_features, fit_clusters, zone_profiles
-from rushhour.config import Config
+from rushhour.config import july_config
 from rushhour.data import clean_trip_file, connect, register_clean_trips, register_raw_trips
 from rushhour.download import fetch
 from rushhour.features import build_rows, build_split, candidate_view, feature_columns
+from rushhour.flow import FLOW, City, flow_features
+from rushhour.inflight import OFFSETS, expected_dropoffs, fit_durations, open_trips
 from rushhour.labels import EventIndex, decision_states
+from rushhour.model import matrix
 from rushhour.zones import valid_zone_ids, zone_table
 
 START, END = pd.Timestamp("2024-07-01"), pd.Timestamp("2024-08-01")
@@ -36,21 +35,7 @@ RANKER, B4, B3 = "Ranker · graded label", "B4 · XGBoost", "B3 · random forest
 KEY = ["state_id", "dest"]
 BASE = load_config()
 OLD = BASE.data_dir("processed")
-
-
-def july_config() -> Config:
-    """The project config with June as warm-up and July as the test month, writing under <data_root>/july."""
-    s = copy.deepcopy(BASE.settings)
-    s["source"]["months"] = ["2024-06", "2024-07"]
-    s["paths"] |= {"interim": "july/interim", "processed": "july/processed"}
-    s["period"] = {"warmup": {"start": date(2024, 6, 1), "end": date(2024, 6, 30)},
-                   SPLIT: {"start": date(2024, 7, 1), "end": date(2024, 7, 31)},
-                   "holidays": [date(2024, 6, 19), date(2024, 7, 4)]}
-    s["compute"]["duckdb_memory_limit"] = "2GB"
-    return Config(BASE.data_root, s)
-
-
-JULY = july_config()
+JULY = july_config(BASE)
 NEW = JULY.data_dir("processed")
 
 
@@ -110,12 +95,6 @@ def model_rows() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, list[str], l
     ordered = fit.sort_values(["state_id", "net", "tau_min", "dest"], ascending=[True, False, True, True])
     fit["graded"] = (3 - ordered.groupby("state_id").cumcount()).clip(lower=0).reindex(fit.index)
     return fit, june, july, v1, features
-
-
-def matrix(rows: pd.DataFrame, columns: list[str], label: str | None = None, groups: bool = False) -> xgb.DMatrix:
-    x = rows[columns]
-    x = x.astype({c: "float32" for c in columns if x[c].dtype == bool})
-    return xgb.DMatrix(x, label=None if label is None else rows[label], enable_categorical=True, qid=rows["state_id"] if groups else None, nthread=6)
 
 
 def check_june(name: str, june: pd.DataFrame, score: np.ndarray) -> None:

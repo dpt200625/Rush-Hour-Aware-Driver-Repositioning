@@ -1,0 +1,14 @@
+services:
+  demo:    # http://localhost:8501
+    build: .
+    image: rushhour
+    ports: ["127.0.0.1:8501:8501"]
+    mem_limit: 690m    # what Streamlit Community Cloud guarantees
+    memswap_limit: 690m
+  api:     # http://localhost:8000/docs
+    image: rushhour
+    depends_on: [demo]
+    command: uvicorn rushhour.api:app --host 0.0.0.0
+    ports: ["127.0.0.1:8000:8000"]
+    mem_limit: 690m
+    memswap_limit: 690m

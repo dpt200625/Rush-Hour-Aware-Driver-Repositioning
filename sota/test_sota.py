@@ -3,12 +3,12 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from adapter import _grad_hess, _softmax, run_online
-from flow import DAY, City, flow_features, same_type_mean
-from head import fit_head, head_net
-from inflight import expected_dropoffs, fit_durations, open_trips
 from rushhour import load_config
+from rushhour.adapter import _grad_hess, _softmax, run_online
 from rushhour.aggregate import events_file
+from rushhour.flow import DAY, City, flow_features, same_type_mean
+from rushhour.head import fit_head, head_net
+from rushhour.inflight import expected_dropoffs, fit_durations, open_trips
 
 CFG = load_config()
 HAS_DATA = (CFG.data_dir("processed") / "inflight.npz").exists()

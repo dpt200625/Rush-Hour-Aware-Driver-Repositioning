@@ -2,9 +2,9 @@
 import pandas as pd
 import xgboost as xgb
 
-from flow import FLOW, City, flow_features
 from rushhour import load_config
 from rushhour.features import candidate_view, feature_columns
+from rushhour.flow import FLOW, City, flow_features
 
 PARAMS = {"objective": "rank:ndcg", "tree_method": "hist", "eta": 0.1, "max_depth": 6, "min_child_weight": 50,
           "subsample": 0.8, "colsample_bytree": 0.8, "nthread": 4, "seed": 42}
