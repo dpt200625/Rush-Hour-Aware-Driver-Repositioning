@@ -4,6 +4,12 @@ After a ride-hailing driver drops off a passenger in zone *i* at time *t*, which
 
 **Result.** The final method finds the best of 8 zones in **59.8 %** of states in July 2024, a month never opened during development. The 28-day history reaches 54.0 % and the best earlier model 57.0 %.
 
+## Demo
+
+**[rush-hour-driver.streamlit.app](https://rush-hour-driver.streamlit.app)**: pick a moment in July 2024, click the driver's zone, and compare the advice with what really happened. The app sleeps when nobody uses it, so it may have to wake up first.
+
+[![Demo](reports/figures/demo.png)](https://rush-hour-driver.streamlit.app)
+
 ## Final method: flow-balance adapter
 
 ![Flow and architecture](reports/p7_experiments/figures/architecture.svg)
@@ -89,7 +95,8 @@ The stages follow the knowledge-discovery (KDD) process. When an evaluation is w
 - Data dictionary: [HVFHS Trip Records Data Dictionary (PDF)](https://www.nyc.gov/assets/tlc/downloads/pdf/data_dictionary_trip_records_hvfhs.pdf)
 - Zone lookup: [`taxi_zone_lookup.csv`](https://d37ci6vzurychx.cloudfront.net/misc/taxi_zone_lookup.csv)
 - Zone boundaries: [`taxi_zones.zip`](https://d37ci6vzurychx.cloudfront.net/misc/taxi_zones.zip) (shapefile)
-- Terms of use: [NYC.gov Terms of Use](https://www.nyc.gov/home/terms-of-use.page)
+- Same trips on NYC Open Data: [2024 High Volume FHV Trip Data, `bqxa-629f`](https://data.cityofnewyork.us/d/bqxa-629f)
+- Terms of use: [NYC.gov Terms of Use](https://www.nyc.gov/main/terms-of-use)
 
 **Files used.**
 
@@ -116,6 +123,8 @@ Each file is available at `https://d37ci6vzurychx.cloudfront.net/trip-data/<file
 | Fresh test | 2024-07-01 – 2024-07-31 |
 
 **Scope.** The study covers Manhattan taxi zones, excluding the island zones 103–105. Holidays (2024-05-27, 2024-06-19, 2024-07-04) are not treated as weekdays.
+
+**What is republished.** The demo data hold only counts and averages per zone and time, computed here from cleaned Manhattan trips, and no individual trips. This is a personal project, not affiliated with the City of New York, Uber or Lyft.
 
 **Citation.**
 
@@ -218,7 +227,7 @@ Neither needs the trip data: the model and the July counts (19 MB) are downloade
 | 5 | B4, B5, learning-to-rank, ablations, SHAP | Done: [report](reports/p5_models/README.md) |
 | 6 | Test evaluation of the Stage 4–5 models | Done: [report](reports/p6_test/README.md) |
 | 7 | Final method and 16 experiments | Done: [method](sota/README.md), [report](reports/p7_experiments/README.md) |
-| 8 | Product: training script, API, map demo, Docker, CI, deployment | In progress |
+| 8 | Product: training script, API, map demo, Docker, CI, deployment | Done: [demo](https://rush-hour-driver.streamlit.app) |
 
 ## Results
 
@@ -228,9 +237,10 @@ Neither needs the trip data: the model and the July counts (19 MB) are downloade
 | [2 · Aggregation & travel time](reports/p2_aggregation/README.md) | Travel time τ fitted without count thresholds (0.85 min error). The net label is the busiest candidate in only 28 % of states, against 60 % for raw counts. |
 | [3 · Modelling table](reports/p3_modelling_table/README.md) | 190 k decision states, 2.09 M rows, 32 past-only features (46 after Stage 5); all leakage checks pass. One feature alone, the 28-day history (B0), already finds the net label in 55 % of train states (68 % in AM rush), which sets the bar for the models. |
 | [4 · Baselines](reports/p4_baselines/README.md) | On validation, B0 finds the label in 52.0 % of states. The best classic model, a random forest, reaches 54.0 % (+2.0 pp, 95 % CI +1.6 to +2.4 over 16 bootstrapped days); a decision tree adds 1.4 pp and kNN no significant gain. The gain is smallest in AM rush (+0.5 pp), where history is already strong. |
-| [5 · Models](reports/p5_models/README.md) | The label is noisy: even a perfect model would find it in only about 67 % of states. New history features (same weekday, recency, spread) add 0.7 pp; the best model, an XGBoost **ranker with a graded label, reaches 55.1 %** (+3.1 pp over B0, +1.2 pp over the forest). Zone clusters (B5) meet the pre-set criterion only on weekends (+0.2 pp) and barely beat random clusters. |
+| [5 · Models](reports/p5_models/README.md) | The label is noisy: even a perfect model would find it in at most about 67 % of states. New history features (same weekday, recency, spread) add 0.7 pp; the best model, an XGBoost **ranker with a graded label, reaches 55.1 %** (+3.1 pp over B0, +1.2 pp over the forest). Zone clusters (B5) meet the pre-set criterion only on weekends (+0.2 pp) and barely beat random clusters. |
 | [6 · Test month](reports/p6_test/README.md) | **June 2024 (93 k states, scored once):** the graded ranker finds the best zone in **56.1 %** of states, +2.8 pp over the 28-day history and +0.9 pp (95 % CI +0.5 to +1.2) over the random forest, the pre-set primary test. It ties B4 / B5 on accuracy but scores 4 × faster. Gains are largest at night, in the evening and on weekends (+3 to +4 pp) and smallest in the rush hours (+1.4 pp); zone clusters add nothing. |
 | [7 · Final method & experiments](reports/p7_experiments/README.md) | The flow-balance adapter reaches **59.2 %** in June and **59.8 %** in July, +2.9 pp over the ranker. The gain holds in all 66 zones and over nine weeks. Weak points: a late feed, and latency above target. |
+| 8 · Product | The deployed demo redraws in 0.75 s (median of 20 new moments, one user). Demo and API each stay under 600 MiB of memory in Docker. |
 
 
 ## License
