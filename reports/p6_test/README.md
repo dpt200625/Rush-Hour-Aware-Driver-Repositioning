@@ -30,7 +30,7 @@ All leakage checks pass on June, including Juneteenth and the last bin of the mo
 *Gap closed*: share of the way from B0 to the noise ceiling, 67.5 % on June.
 
 - **The primary hypothesis holds**: the ranker beats the Stage 4 forest by +0.89 pp (+0.53, +1.23).
-- **The boosted models are tied** at 55.9–56.1 %; the ranker's lead over B4 on validation does not carry over. The ranker keeps the best NDCG@3 and regret and scores about 4 × faster than B4.
+- **The boosted models are tied** at 55.9–56.1 %; the ranker's lead over B4 on validation does not carry over. The ranker keeps the best NDCG@3, ties the regression on regret (7.59 against 7.58) and scores about 4 × faster than B4.
 - **Validation mostly carried over**: five of the seven models are about 1.2 pp higher on June than on validation, B0 included, so June is a slightly easier month. The ranker gains 0.9 pp and the regression 2.7 pp, which moves the regression ahead of the forest.
 
 ## By segment
@@ -72,6 +72,6 @@ The weekend win on validation does not replicate: the clusters add nothing measu
 | Best model | XGBoost ranker with a graded label: 56.1 % Hit@1, +2.8 pp over the 28-day history, +0.9 pp over a random forest; tied with B4 / B5 on accuracy but the fastest to score |
 | Where it helps | most at night, in the evening and on weekends (+3 to +4 pp); least in the rush hours (+1.4 pp) |
 | What made the difference | the Stage 5 history features (same weekday, recency, spread), not the model family or the zone clusters |
-| Limit | the label is noisy: even a model knowing the true rates would reach about 67 % |
+| Limit | the label is noisy: even a model knowing the true rates would reach at most about 67 %. This assumes Poisson noise; a later simulation that also lets the rates drift puts it at 61–66 % |
 
 **Output:** `processed/scores_test.parquet` (750 k rows, 7 models).
